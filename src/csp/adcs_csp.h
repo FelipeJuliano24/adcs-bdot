@@ -1,0 +1,71 @@
+#ifndef ADCS_CSP_H
+#define ADCS_CSP_H
+
+/*
+ * ADCS node definition on the CubeSat Space Protocol (CSP v1) network.
+ *
+ * All values can be overridden at build time (e.g. -DADCS_CSP_ADDRESS=5) to
+ * match the mission address/port plan agreed with the OBDH.
+ *
+ * Application payload convention (ports 10..13):
+ *
+ *   data[0]      message ID (HK_ADCS_*, ADCS_TM_* or ADCS_CMD_*)
+ *   data[1..n]   message payload
+ *
+ * Request/response: the ADCS always replies from the port that received the
+ * request to the requester's source address/port (standard CSP behaviour).
+ * Periodic telemetry is sent unsolicited to ADCS_CSP_OBDH_ADDRESS.
+ */
+
+#include "csp_packet.h"
+
+/* -------- Addresses -------- */
+#ifndef ADCS_CSP_ADDRESS
+#define ADCS_CSP_ADDRESS        4U
+#endif
+
+#ifndef ADCS_CSP_OBDH_ADDRESS
+#define ADCS_CSP_OBDH_ADDRESS   1U
+#endif
+
+/* CSP v1 broadcast address: accepted, replies come from ADCS_CSP_ADDRESS. */
+#define CSP_BROADCAST_ADDRESS   CSP_MAX_ADDRESS
+
+/* -------- ADCS service ports (bound on the ADCS node) -------- */
+#define ADCS_CSP_PORT_HK        10U   /* Housekeeping (request + periodic). */
+#define ADCS_CSP_PORT_TM        11U   /* Attitude telemetry (request + periodic). */
+#define ADCS_CSP_PORT_CMD       12U   /* Telecommands. */
+#define ADCS_CSP_PORT_EVENT     13U   /* Link/parser error events (TX only). */
+
+/* -------- OBDH destination ports for unsolicited ADCS packets -------- */
+#ifndef ADCS_CSP_OBDH_HK_PORT
+#define ADCS_CSP_OBDH_HK_PORT     ADCS_CSP_PORT_HK
+#endif
+
+#ifndef ADCS_CSP_OBDH_TM_PORT
+#define ADCS_CSP_OBDH_TM_PORT     ADCS_CSP_PORT_TM
+#endif
+
+#ifndef ADCS_CSP_OBDH_EVENT_PORT
+#define ADCS_CSP_OBDH_EVENT_PORT  ADCS_CSP_PORT_EVENT
+#endif
+
+/* -------- Application message layout -------- */
+#define ADCS_MSG_ID_SIZE        1U
+#define ADCS_MSG_MAX_PAYLOAD    (CSP_MAX_DATA_SIZE - ADCS_MSG_ID_SIZE)
+
+/* Reply to an HK/TM request whose ID is unknown: [ADCS_MSG_ID_NACK][requested ID]. */
+#define ADCS_MSG_ID_NACK        0xFFU
+
+/* -------- Telecommands (port ADCS_CSP_PORT_CMD) -------- */
+#define ADCS_CMD_SET_MODE           0x01U  /* [mode u8]: 0 disables B-dot, else enables. */
+#define ADCS_CMD_SET_BDOT_GAIN      0x02U  /* [gain float32, native IEEE-754 LE]. */
+#define ADCS_CMD_SET_BDOT_ENABLED   0x03U  /* [0 | 1]. */
+
+/* Command reply payload: [command ID][result]. */
+#define ADCS_CMD_RESULT_OK                0x00U
+#define ADCS_CMD_RESULT_UNKNOWN_COMMAND   0x01U
+#define ADCS_CMD_RESULT_INVALID_LENGTH    0x02U
+#define ADCS_CMD_RESULT_INVALID_ARGUMENT  0x03U
+
+#endif /* ADCS_CSP_H */

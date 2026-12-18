@@ -28,7 +28,7 @@ struct bdot_controller_t {
     bool has_previous_sample;
 };
 
-/* Updated by the PUS command handler through adcs_set_bdot_gain(). */
+/* Updated by the CSP command handler through adcs_set_bdot_gain(). */
 volatile float bdot_gain_am2_s_per_tesla = BDOT_DEFAULT_GAIN_AM2_S_PER_TESLA;
 volatile uint8_t bdot_enabled = 1U;
 
@@ -131,7 +131,7 @@ extern "C" void bdot_set_enabled(uint8_t enabled)
     bdot_enabled = enabled != 0U ? 1U : 0U;
 }
 
-/* Interface used by the existing PUS SET_BDOT_GAIN command. */
+/* Interface used by the CSP ADCS_CMD_SET_BDOT_GAIN command. */
 extern "C" void adcs_set_bdot_gain(float gain)
 {
     bdot_set_gain(gain);
@@ -142,7 +142,7 @@ extern "C" void adcs_set_bdot_enabled(uint8_t enabled)
     bdot_set_enabled(enabled);
 }
 
-/* Existing SET_MODE command: mode zero disables B-dot, any other mode enables it. */
+/* ADCS_CMD_SET_MODE command: mode zero disables B-dot, any other mode enables it. */
 extern "C" void adcs_set_mode(uint8_t mode)
 {
     bdot_set_enabled(mode);
@@ -273,7 +273,7 @@ extern "C" rtems_task bdot_task(rtems_task_argument argument)
 
         ++telemetry_cycle;
         if (telemetry_cycle >= BDOT_TELEMETRY_PERIOD_CYCLES) {
-            pus_packet_t telemetry_packet;
+            csp_packet_t telemetry_packet;
 
             telemetry_cycle = 0U;
             adcs_build_bdot_telemetry(

@@ -3,7 +3,7 @@
 #define QUEUES_H
 
 #include <rtems.h>
-#include "../../pus/pus_packet.h"
+#include "../../csp/csp_packet.h"
 
 // Fila global de telemetria ADCS -> task do enlace UART OBDH.
 extern rtems_id queue_tx;

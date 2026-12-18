@@ -1,12 +1,14 @@
 cmake_minimum_required(VERSION 3.15)
 
-# 1. FORÇAR COMPILADORES E DESATIVAR TESTES DE BINÁRIO
-set(CMAKE_SYSTEM_NAME Generic)
-set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY) # Não tenta rodar o executável no PC
-
-set(CMAKE_C_COMPILER "/rtems/rtems/6/bin/arm-rtems6-gcc")
-set(CMAKE_CXX_COMPILER "/rtems/rtems/6/bin/arm-rtems6-g++")
-set(CMAKE_ASM_COMPILER "/rtems/rtems/6/bin/arm-rtems6-gcc")
+# 1. TOOLCHAIN RTEMS 6 (sem caminhos fixos da máquina)
+# O prefixo do RTEMS vem de -DRTEMS_PREFIX, da variável de ambiente
+# RTEMS_PREFIX ou do arm-rtems6-gcc encontrado no PATH.
+# Veja cmake/arm-rtems6-toolchain.cmake.
+if(NOT CMAKE_TOOLCHAIN_FILE)
+    set(CMAKE_TOOLCHAIN_FILE
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/arm-rtems6-toolchain.cmake"
+        CACHE FILEPATH "CMake toolchain file")
+endif()
 
 project(adcs_bdot C CXX ASM)
 
@@ -18,14 +20,38 @@ set(ORBIT_PREDICTION_TLE_LINE_1 "" CACHE STRING
 set(ORBIT_PREDICTION_TLE_LINE_2 "" CACHE STRING
     "Mission TLE line 2 used by the orbit-prediction task")
 
-# config
-set(ENV{PKG_CONFIG_PATH} "/rtems/src/rtems/build/arm/stm32f4")
+# config: BSP RTEMS via pkg-config (arm-rtems6-stm32f4.pc)
+set(RTEMS_BSP "stm32f4" CACHE STRING "RTEMS BSP name")
+set(RTEMS_BSP_PKG_CONFIG_DIR "" CACHE PATH
+    "Directory with ${RTEMS_TARGET}-${RTEMS_BSP}.pc (default: <RTEMS_PREFIX>/lib/pkgconfig)")
+
+if(RTEMS_BSP_PKG_CONFIG_DIR)
+    set(_rtems_pc_dir "${RTEMS_BSP_PKG_CONFIG_DIR}")
+elseif(DEFINED ENV{RTEMS_BSP_PKG_CONFIG_DIR} AND NOT "$ENV{RTEMS_BSP_PKG_CONFIG_DIR}" STREQUAL "")
+    set(_rtems_pc_dir "$ENV{RTEMS_BSP_PKG_CONFIG_DIR}")
+else()
+    set(_rtems_pc_dir "${RTEMS_PREFIX}/lib/pkgconfig")
+endif()
+
+if(DEFINED ENV{PKG_CONFIG_PATH} AND NOT "$ENV{PKG_CONFIG_PATH}" STREQUAL "")
+    set(ENV{PKG_CONFIG_PATH} "${_rtems_pc_dir}:$ENV{PKG_CONFIG_PATH}")
+else()
+    set(ENV{PKG_CONFIG_PATH} "${_rtems_pc_dir}")
+endif()
+
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(RTEMS REQUIRED arm-rtems6-stm32f4)
+pkg_check_modules(RTEMS_PC REQUIRED ${RTEMS_TARGET}-${RTEMS_BSP})
+
+# binutils do mesmo toolchain (objcopy/size)
+find_program(RTEMS_OBJCOPY ${RTEMS_TARGET}-objcopy HINTS "${RTEMS_PREFIX}/bin")
+find_program(RTEMS_SIZE ${RTEMS_TARGET}-size HINTS "${RTEMS_PREFIX}/bin")
+if(NOT RTEMS_OBJCOPY OR NOT RTEMS_SIZE)
+    message(FATAL_ERROR "${RTEMS_TARGET}-objcopy/-size not found in ${RTEMS_PREFIX}/bin")
+endif()
 
 # incluir lib rtems
-include_directories(${RTEMS_INCLUDE_DIRS})
-link_directories(${RTEMS_LIBRARY_DIRS})
+include_directories(${RTEMS_PC_INCLUDE_DIRS})
+link_directories(${RTEMS_PC_LIBRARY_DIRS})
 
 # app
 add_executable(app
@@ -33,7 +59,6 @@ add_executable(app
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/i3g4250d/i3g4250d.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/spi_commons.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/telemetry/adcs_telemetry.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/telemetry/telemetry.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/uart/obdh_uart.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/utils/HK_ADCS_STATUS.cpp
 # --- LIBS ---
@@ -46,11 +71,12 @@ add_executable(app
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/sgp4.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/sun.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/unsorted.c
-# --- PUS ---
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/pus/pus.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/pus/pus_crc.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/pus/pus_dispatch.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/pus/pus_parser.cpp
+# --- CSP (CubeSat Space Protocol v1 over KISS) ---
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_codec.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_crc32.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_kiss.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_node.cpp
+# --- RTEMS ---
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/queues/queue.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/bdot_task.cpp
@@ -76,7 +102,7 @@ endif()
 # -ffunction-sections -fdata-sections: Prepara o terreno para o lixeiro
 # -fno-exceptions -fno-rtti: Arranca o peso morto de tratamento de erros do C++
 # -flto: Link Time Optimization (comprime o binário cruzando os arquivos)
-target_compile_options(app PRIVATE ${RTEMS_CFLAGS} 
+target_compile_options(app PRIVATE ${RTEMS_PC_CFLAGS} 
     -Os 
     -ffunction-sections 
     -fdata-sections 
@@ -90,30 +116,30 @@ target_compile_options(app PRIVATE
 
 # -Wl,--gc-sections: Remove código declarado e não usado
 # -Wl,--strip-all: DELETA TODO O LIXO DE DEBUG. É isso que faz o .elf despencar de Megabytes para Kilobytes.
-target_link_options(app PRIVATE ${RTEMS_LDFLAGS} 
+target_link_options(app PRIVATE ${RTEMS_PC_LDFLAGS} 
     -Wl,--gc-sections 
     -Wl,--strip-all 
     -flto
 )
 
-target_link_libraries(app PRIVATE ${RTEMS_LIBRARIES} m)
+target_link_libraries(app PRIVATE ${RTEMS_PC_LIBRARIES} m)
 
 # post build e relatorio de memoria
 add_custom_command(
     TARGET app POST_BUILD
     
     # 1. Gera o .bin
-    COMMAND /rtems/rtems/6/bin/arm-rtems6-objcopy
-    -O binary $<TARGET_FILE:app> ${CMAKE_SOURCE_DIR}/out/app.bin
+    COMMAND ${RTEMS_OBJCOPY}
+    -O binary $<TARGET_FILE:app> ${CMAKE_BINARY_DIR}/app.bin
 
     # 2. Copia o .elf original
     COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:app>
-    ${CMAKE_SOURCE_DIR}/out/app.elf 
+    ${CMAKE_BINARY_DIR}/app.elf
     
     # 3. Imprime o relatorio de tamanho real no terminal
     COMMAND ${CMAKE_COMMAND} -E echo ""
     COMMAND ${CMAKE_COMMAND} -E echo "=== TAMANHO REAL NA MEMORIA DO SATELITE ==="
-    COMMAND /rtems/rtems/6/bin/arm-rtems6-size $<TARGET_FILE:app>
+    COMMAND ${RTEMS_SIZE} $<TARGET_FILE:app>
     COMMAND ${CMAKE_COMMAND} -E echo "==========================================="
     
     COMMENT "Finalizando build e gerando relatorio de memoria..."

@@ -7,7 +7,7 @@
 
 #include <rtems.h>
 
-/* USART3 is reserved for the OBDH PUS link: PD8/TX, PD9/RX, 8N1. */
+/* USART3 is reserved for the OBDH CSP (KISS) link: PD8/TX, PD9/RX, 8N1. */
 #ifndef OBDH_UART_BAUD_RATE
 #define OBDH_UART_BAUD_RATE 115200U
 #endif
@@ -31,8 +31,8 @@
 #define OBDH_UART_RX_EVENT RTEMS_EVENT_2
 
 /*
- * Transport errors are reported separately from PUS parser errors.  They
- * describe bytes lost before a complete PUS frame can be presented to the
+ * Transport errors are reported separately from CSP parser errors.  They
+ * describe bytes lost before a complete CSP frame can be presented to the
  * parser.
  */
 #define OBDH_UART_RX_ERROR_RING_OVERFLOW 0x00000001U
@@ -70,11 +70,11 @@ bool obdh_uart_read_byte(uint8_t *byte);
 void obdh_uart_take_rx_diagnostics(obdh_uart_rx_diagnostics_t *diagnostics);
 
 /*
- * Sends one raw PUS frame using HDLC-style 0x7e framing and 0x7d escaping.
- * The caller owns the UART transmitter; this application uses the reports
- * task as its sole transmitter.
+ * Transmits raw bytes (an already KISS-encoded CSP frame) and waits for the
+ * last stop bit.  The driver is protocol-agnostic.  The caller owns the UART
+ * transmitter; this application uses the reports task as its sole transmitter.
  */
-obdh_uart_status_t obdh_uart_send_pus_frame(const uint8_t *frame, size_t length);
+obdh_uart_status_t obdh_uart_write(const uint8_t *data, size_t length);
 
 #ifdef __cplusplus
 }

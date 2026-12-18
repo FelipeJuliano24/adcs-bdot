@@ -1,57 +1,55 @@
 /*
- * pus_crc.cpp
- * 
+ * csp_crc32.cpp
+ *
  * Copyright (C) 2026, SpaceLab.
- * 
+ *
  * This file is part of ACS B-DOT.
- * 
+ *
  * ACS B-DOT is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * ACS B-DOT is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
- * along with ACS B-DOT. If not, see <http:/\/www.gnu.org/licenses/>.
- * 
+ * along with ACS B-DOT. If not, see <http://www.gnu.org/licenses/>.
+ *
  */
 
 /**
- * \brief CRC of PUS implementation.
- * 
+ * \brief CRC-32C used by the CSP link.
+ *
+ * Bitwise implementation (no 1 KiB lookup table) to keep flash usage low;
+ * frames are at most a few hundred bytes at 115200 bit/s.
+ *
  * \author Felipe Costa Juliano <felipecostajuliano@live.com>
- * 
- * \version 0.1
- * 
- * \date 09/04/2026
+ *
+ * \version 0.2
+ *
+ * \date 17/12/2026
  */
 
-#include <stdint.h>
-#include "pus_crc.h"
+#include "csp_crc32.h"
 
-uint16_t crc16_ccitt(const uint8_t *data, uint16_t length) {
-    uint16_t crc = 0xFFFF;
+extern "C" uint32_t csp_crc32_memory(const uint8_t *data, size_t length)
+{
+    uint32_t crc = 0xFFFFFFFFU;
 
-    for (uint16_t i = 0; i < length; i++) {
-        crc ^= (uint16_t)data[i] << 8;
+    if (!data) {
+        return 0U;
+    }
 
-        for (uint8_t j = 0; j < 8; j++) {
-            if (crc & 0x8000) {
-                crc = (crc << 1) ^ 0x1021;
-            }
+    for (size_t i = 0U; i < length; ++i) {
+        crc ^= data[i];
 
-            else {
-                
-                crc <<= 1;
-            
-            }
-                
+        for (uint8_t bit = 0U; bit < 8U; ++bit) {
+            crc = (crc & 1U) != 0U ? (crc >> 1) ^ 0x82F63B78U : (crc >> 1);
         }
     }
 
-    return crc;
+    return crc ^ 0xFFFFFFFFU;
 }

@@ -5,17 +5,12 @@
 #include <bsp/rcc.h>
 #include <bsp/stm32_usart.h>
 
-#include "../telemetry/telemetry.h"
-
 namespace {
 
 constexpr uintptr_t STM32F4_USART3_BASE_ADDRESS = 0x40004800U;
 constexpr rtems_interval OBDH_UART_TX_TIMEOUT_TICKS = 100U;
 constexpr uint16_t RX_RING_CAPACITY = 2048U;
 constexpr uint16_t RX_RING_MASK = RX_RING_CAPACITY - 1U;
-constexpr uint8_t HDLC_FLAG = 0x7eU;
-constexpr uint8_t HDLC_ESCAPE = 0x7dU;
-constexpr uint8_t HDLC_ESCAPE_XOR = 0x20U;
 
 static_assert((RX_RING_CAPACITY & RX_RING_MASK) == 0U,
               "RX ring capacity must be a power of two");
@@ -137,7 +132,7 @@ void usart3_interrupt_handler(void *)
     }
 }
 
-obdh_uart_status_t send_encoded_byte(uint8_t byte, rtems_interval start)
+obdh_uart_status_t send_byte(uint8_t byte, rtems_interval start)
 {
     if (!wait_for_transmit_empty(start)) {
         return OBDH_UART_TIMEOUT;
@@ -229,42 +224,27 @@ extern "C" void obdh_uart_take_rx_diagnostics(
     rtems_interrupt_enable(level);
 }
 
-extern "C" obdh_uart_status_t obdh_uart_send_pus_frame(
-    const uint8_t *frame,
+extern "C" obdh_uart_status_t obdh_uart_write(
+    const uint8_t *data,
     size_t length)
 {
     if (!uart_initialised) {
         return OBDH_UART_NOT_INITIALISED;
     }
-    if (!frame || length == 0U || length > PUS_FRAME_MAX_SIZE) {
+    if (!data || length == 0U) {
         return OBDH_UART_INVALID_ARGUMENT;
     }
 
     const rtems_interval start = rtems_clock_get_ticks_since_boot();
-    obdh_uart_status_t status = send_encoded_byte(HDLC_FLAG, start);
-    if (status != OBDH_UART_SUCCESS) {
-        return status;
-    }
 
     for (size_t index = 0U; index < length; ++index) {
-        const uint8_t byte = frame[index];
-        if (byte == HDLC_FLAG || byte == HDLC_ESCAPE) {
-            status = send_encoded_byte(HDLC_ESCAPE, start);
-            if (status != OBDH_UART_SUCCESS) {
-                return status;
-            }
-            status = send_encoded_byte((uint8_t) (byte ^ HDLC_ESCAPE_XOR), start);
-        } else {
-            status = send_encoded_byte(byte, start);
-        }
-
+        const obdh_uart_status_t status = send_byte(data[index], start);
         if (status != OBDH_UART_SUCCESS) {
             return status;
         }
     }
 
-    status = send_encoded_byte(HDLC_FLAG, start);
-    if (status != OBDH_UART_SUCCESS || !wait_for_transmission_complete(start)) {
+    if (!wait_for_transmission_complete(start)) {
         return OBDH_UART_TIMEOUT;
     }
 

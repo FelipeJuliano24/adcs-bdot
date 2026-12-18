@@ -4,21 +4,16 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "../../pus/pus_packet.h"
+#include "../../csp/csp_packet.h"
+#include "../../csp/adcs_csp.h"
+
+/*
+ * Every ADCS application packet carries [message ID | payload] in the CSP
+ * data field (see csp/adcs_csp.h).  Payload offsets below exclude the ID.
+ */
 
 // =========================
-// APID (ADCS apenas)
-// =========================
-#define APID_ADCS 0x01
-
-// =========================
-// SERVICES (somente o que o ADCS usa)
-// =========================
-#define PUS_SERVICE_HK  3
-#define PUS_SERVICE_TM  8
-
-// =========================
-// HOUSEKEEPING (saúde do sistema)
+// HOUSEKEEPING (saúde do sistema) - porta ADCS_CSP_PORT_HK
 // =========================
 #define HK_ADCS_STATUS      0x01
 #define HK_ADCS_POWER       0x02
@@ -29,20 +24,24 @@
 #define ADCS_HK_ORBIT_LOCATION_PAYLOAD_SIZE 9U
 
 // =========================
-// ADCS TELEMETRY (dados de controle)
+// ADCS TELEMETRY (dados de controle) - porta ADCS_CSP_PORT_TM
 // =========================
 #define ADCS_TM_QUATERNION   0x10
 #define ADCS_TM_GYRO         0x11
 #define ADCS_TM_BFIELD       0x12
 #define ADCS_TM_CONTROL_MODE 0x13
 #define ADCS_TM_BDOT         0x14
-#define ADCS_TM_PARSER_ERROR 0x15
+
+// =========================
+// EVENTS - porta ADCS_CSP_PORT_EVENT
+// =========================
+#define ADCS_TM_PARSER_ERROR    0x15
 #define ADCS_TM_UART_LINK_ERROR 0x16
 
 #define ADCS_GYRO_STATUS_VALID 0x01
 #define ADCS_GYRO_STATUS_ERROR 0xff
 
-/* Values stored in byte 0 of an ADCS_TM_BDOT packet. */
+/* Values stored in byte 0 of an ADCS_TM_BDOT payload. */
 #define ADCS_BDOT_STATUS_NO_FIELD     0x00
 #define ADCS_BDOT_STATUS_ACTIVE       0x01
 #define ADCS_BDOT_STATUS_INITIALIZING 0x02
@@ -54,8 +53,8 @@
 #define ADCS_TM_GYRO_PAYLOAD_SIZE 13U
 
 /*
- * ADCS_TM_BDOT payload, encoded in the native IEEE-754 float format used by
- * the current PUS telemetry implementation:
+ * ADCS_TM_BDOT payload, encoded in the native IEEE-754 float format
+ * (little-endian on the STM32F4):
  *   [0]      B-dot status
  *   [1]      gyro status
  *   [2..13]  Gx, Gy, Gz                 (dps)
@@ -68,7 +67,7 @@
 
 /*
  * ADCS_TM_PARSER_ERROR payload:
- *   [0] parser return value, as signed 8-bit two's-complement
+ *   [0] CSP_PARSE_ERROR_* value, as signed 8-bit two's-complement
  *   [1] received frame size MSB
  *   [2] received frame size LSB
  */
@@ -85,7 +84,7 @@
  */
 
 void adcs_build_bdot_telemetry(
-    pus_packet_t *pkt,
+    csp_packet_t *pkt,
     uint8_t status,
     uint8_t gyro_status,
     const float gyro_dps[3],
@@ -95,21 +94,36 @@ void adcs_build_bdot_telemetry(
     float gain_am2_s_per_tesla);
 
 void adcs_build_gyro_telemetry(
-    pus_packet_t *pkt,
+    csp_packet_t *pkt,
     uint8_t gyro_status,
     const float gyro_dps[3]);
 
 void adcs_build_parser_error_telemetry(
-    pus_packet_t *pkt,
+    csp_packet_t *pkt,
     int parser_status,
     uint16_t received_size);
 
 void adcs_build_uart_link_error_telemetry(
-    pus_packet_t *pkt,
+    csp_packet_t *pkt,
     uint32_t error_flags,
     uint32_t dropped_bytes);
 
-/* Queue a fully-built ADCS telemetry packet for downlink transmission. */
-bool adcs_send_telemetry(const pus_packet_t *pkt);
+/* Queue a fully-addressed CSP packet for transmission on the OBDH link. */
+bool adcs_send_telemetry(const csp_packet_t *pkt);
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*
+ * Builds one HK (hk = true, port ADCS_CSP_PORT_HK) or attitude telemetry
+ * (hk = false, port ADCS_CSP_PORT_TM) packet addressed to the OBDH.
+ * Returns 0 on success, negative if the message ID is unknown.
+ */
+int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

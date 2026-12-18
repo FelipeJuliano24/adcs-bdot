@@ -30,11 +30,11 @@ static rtems_id create_queue(
 // inicialização centralizada
 void queues_init(void) {
 
-    // fila de pacotes (struct)
+    // fila de pacotes CSP (struct)
     queue_tx = create_queue(
         'A','D','C','Q',
         10,
-        sizeof(pus_packet_t)
+        sizeof(csp_packet_t)
     );
 
     if (queue_tx == RTEMS_ID_NONE) {

@@ -5,7 +5,7 @@
 /* ========================================================= */
 #define CONFIGURE_APPLICATION_NEEDS_CLOCK_DRIVER
 
-// USART3 é controlada pelo driver da aplicação para o enlace PUS/OBDH.
+// USART3 é controlada pelo driver da aplicação para o enlace CSP/KISS com o OBDH.
 // Não ative o console BSP nesta UART, pois ele disputaria a mesma interrupção.
 //#define CONFIGURE_APPLICATION_NEEDS_CONSOLE_DRIVER
 

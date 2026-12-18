@@ -4,36 +4,23 @@
 
 #include "housekeeping_task.h"
 
-extern "C" {
-    #include "../../pus/pus_packet.h"
-    #include "../../drivers/telemetry/adcs_telemetry.h"
-    #include "../queues/queues.h"
-}
-
-// protótipo da sua função em C
-extern "C" int check_telemetry(pus_packet_t *pkt, bool hk, uint8_t subtype);
+#include "../../csp/csp_packet.h"
+#include "../../drivers/telemetry/adcs_telemetry.h"
 
 // --------------------------------------
 // TASK ADCS
 // --------------------------------------
-static inline void send_pkt(pus_packet_t *pkt)
+static inline void send_pkt(const csp_packet_t *pkt)
 {
-    if (!pkt) return;
-
-    rtems_status_code status;
-
-    status = rtems_message_queue_send(queue_tx, pkt, sizeof(*pkt));
-
-    if (status != RTEMS_SUCCESSFUL) {
-        // erro (fila cheia)
-    }
+    /* Unsolicited CSP packets addressed to the OBDH; dropped if queue is full. */
+    (void) adcs_send_telemetry(pkt);
 }
 
 extern "C" rtems_task housekeeping_task(rtems_task_argument arg)
 {
     (void) arg;
 
-    pus_packet_t pkt;
+    csp_packet_t pkt;
     uint32_t tick = 1;
 
     while (1) {
