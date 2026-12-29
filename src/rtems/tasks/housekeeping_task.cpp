@@ -3,6 +3,7 @@
 #include <stdbool.h>
 
 #include "housekeeping_task.h"
+#include "watchdogtask.h"
 
 #include "../../csp/csp_packet.h"
 #include "../../drivers/telemetry/adcs_telemetry.h"
@@ -24,6 +25,7 @@ extern "C" rtems_task housekeeping_task(rtems_task_argument arg)
     uint32_t tick = 1;
 
     while (1) {
+        watchdog_register_heartbeat(WDOG_TASK_HKEP);
 
         if (tick % 10 == 0) {
             if (check_telemetry(&pkt, false, ADCS_TM_GYRO) == 0)

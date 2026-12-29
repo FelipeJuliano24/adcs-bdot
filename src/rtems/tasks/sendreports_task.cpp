@@ -6,6 +6,7 @@
 #include "../../csp/csp_kiss.h"
 #include "../../csp/csp_node.h"
 #include "../../csp/csp_packet.h"
+#include "watchdogtask.h"
 #include "../queues/queues.h"
 
 namespace {
@@ -94,6 +95,7 @@ extern "C" rtems_task send_reports_task(rtems_task_argument argument)
 
     rtems_status_code init_status = RTEMS_UNSATISFIED;
     while (init_status != RTEMS_SUCCESSFUL) {
+        watchdog_register_heartbeat(WDOG_TASK_TMTX);
         init_status = obdh_uart_init(rtems_task_self());
         if (init_status != RTEMS_SUCCESSFUL) {
             /* USART3 is the CSP link; never emit console bytes on this port. */
@@ -105,6 +107,8 @@ extern "C" rtems_task send_reports_task(rtems_task_argument argument)
 
     while (true) {
         size_t received_size = 0U;
+
+        watchdog_register_heartbeat(WDOG_TASK_TMTX);
 
         rtems_event_set events = 0U;
         const rtems_status_code event_status = rtems_event_receive(

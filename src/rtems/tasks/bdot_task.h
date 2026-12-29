@@ -1,6 +1,8 @@
 #ifndef BDOT_TASK_H
 #define BDOT_TASK_H
 
+#include <stdbool.h>
+#include <stdint.h>
 #include <rtems.h>
 
 #ifdef __cplusplus
@@ -24,11 +26,20 @@ rtems_task bdot_task(rtems_task_argument argument);
 bool bdot_read_magnetic_field_tesla(float *bx, float *by, float *bz);
 void bdot_set_magnetic_dipole_am2(float mx, float my, float mz);
 
-/* B-dot gain unit: A*m^2*s/T.  Invalid gains are ignored. */
-void bdot_set_gain(float gain_am2_s_per_tesla);
+/*
+ * B-dot gain unit: A*m^2*s/T.
+ * Returns true if the gain is finite and within [0, BDOT_MAX_GAIN], false
+ * otherwise (in which case the previous gain is preserved).
+ */
+bool bdot_set_gain(float gain_am2_s_per_tesla);
+float bdot_get_gain(void);
 
 /* Enable (non-zero) or disable (zero) the B-dot controller. */
 void bdot_set_enabled(uint8_t enabled);
+uint8_t bdot_get_enabled(void);
+
+/* Latest B-dot status byte (ADCS_BDOT_STATUS_*). */
+uint8_t bdot_get_status(void);
 
 #ifdef __cplusplus
 }

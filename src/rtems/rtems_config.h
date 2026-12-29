@@ -17,17 +17,22 @@
 /* ========================================================= */
 /* 3. Limites de Recursos do Sistema Operacional             */
 /* ========================================================= */
-#define CONFIGURE_MAXIMUM_TASKS 5        /* Init + B-dot + orbit + housekeeping + OBDH UART */
-#define CONFIGURE_MAXIMUM_SEMAPHORES 5   
+#define CONFIGURE_MAXIMUM_TASKS 6        /* Init + B-dot + orbit + housekeeping + OBDH UART + watchdog */
+#define CONFIGURE_MAXIMUM_SEMAPHORES 6   /* SPI + I2C + orbit lock + BSP/newlib headroom */
 #define CONFIGURE_MAXIMUM_TIMERS 2
 
-// ADICIONADO: O RTEMS precisa alocar memória para suas Message Queues (vistas no task.cpp)
+#include "../csp/csp_packet.h"
+
+// ADICIONADO: O RTEMS precisa alocar memória para suas Message Queues (vistas no queue.cpp)
 #define CONFIGURE_MAXIMUM_MESSAGE_QUEUES 1
+#define CONFIGURE_MESSAGE_BUFFER_MEMORY \
+    CONFIGURE_MESSAGE_BUFFERS_FOR_QUEUE(10, sizeof(csp_packet_t))
 
 /* ========================================================= */
 /* 4. Configuração de Memória                                */
 /* ========================================================= */
-#define CONFIGURE_EXTRA_TASK_STACKS (8 * RTEMS_MINIMUM_STACK_SIZE)
+/* Extra stacks: bdot (+1), orbit (+2), send_reports (+1), headroom (+1). */
+#define CONFIGURE_EXTRA_TASK_STACKS (5 * RTEMS_MINIMUM_STACK_SIZE)
 
 /* ========================================================= */
 /* 5. Tarefa de Inicialização                                */
