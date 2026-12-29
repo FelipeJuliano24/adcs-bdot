@@ -39,8 +39,6 @@ constexpr float BDOT_MAX_DIPOLE_AM2 = 0.2f;
  */
 constexpr float BDOT_MAX_VALID_FIELD_TESLA = 1.2e-3f;
 
-constexpr uint32_t BDOT_TELEMETRY_PERIOD_CYCLES = 10U;
-
 struct bdot_controller_t {
     float previous_bx;
     float previous_by;
@@ -52,6 +50,16 @@ struct bdot_controller_t {
 volatile float bdot_gain_am2_s_per_tesla = BDOT_DEFAULT_GAIN_AM2_S_PER_TESLA;
 volatile uint8_t bdot_enabled = 1U;
 volatile uint8_t bdot_latest_status = ADCS_BDOT_STATUS_NO_FIELD;
+
+bdot_telemetry_snapshot_t latest_snapshot = {
+    ADCS_BDOT_STATUS_NO_FIELD,
+    ADCS_GYRO_STATUS_ERROR,
+    {0.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 0.0f},
+    BDOT_DEFAULT_GAIN_AM2_S_PER_TESLA
+};
 
 bool is_finite_vec3(float x, float y, float z)
 {
@@ -223,6 +231,18 @@ extern "C" uint8_t bdot_get_status(void)
     return bdot_latest_status;
 }
 
+extern "C" void bdot_get_telemetry_snapshot(bdot_telemetry_snapshot_t *out)
+{
+    if (!out) {
+        return;
+    }
+
+    rtems_interrupt_level level;
+    rtems_interrupt_disable(level);
+    *out = latest_snapshot;
+    rtems_interrupt_enable(level);
+}
+
 /* Interface used by the CSP ADCS_CMD_SET_BDOT_GAIN command. */
 extern "C" bool adcs_set_bdot_gain(float gain)
 {
@@ -252,7 +272,6 @@ extern "C" rtems_task bdot_task(rtems_task_argument argument)
         (ticks_per_second >= 10U) ? ticks_per_second / 10U : 1U;
     const rtems_interval settle_ticks =
         (BDOT_MAG_SETTLE_TICKS < period_ticks) ? BDOT_MAG_SETTLE_TICKS : 0U;
-    uint32_t telemetry_cycle = 0U;
 
     float magnetic_field_tesla[3] = {0.0f, 0.0f, 0.0f};
     float magnetic_field_rate_tesla_per_second[3] = {0.0f, 0.0f, 0.0f};
@@ -394,21 +413,23 @@ extern "C" rtems_task bdot_task(rtems_task_argument argument)
 
         bdot_latest_status = bdot_status;
 
-        ++telemetry_cycle;
-        if (telemetry_cycle >= BDOT_TELEMETRY_PERIOD_CYCLES) {
-            csp_packet_t telemetry_packet;
+        {
+            bdot_telemetry_snapshot_t snap;
+            snap.status = bdot_status;
+            snap.gyro_status = gyro_status;
+            for (uint8_t axis = 0U; axis < 3U; ++axis) {
+                snap.gyro_dps[axis] = gyro_dps[axis];
+                snap.magnetic_field_tesla[axis] = magnetic_field_tesla[axis];
+                snap.magnetic_field_rate_tesla_per_second[axis] =
+                    magnetic_field_rate_tesla_per_second[axis];
+                snap.magnetic_dipole_am2[axis] = magnetic_dipole_am2[axis];
+            }
+            snap.gain_am2_s_per_tesla = current_gain;
 
-            telemetry_cycle = 0U;
-            adcs_build_bdot_telemetry(
-                &telemetry_packet,
-                bdot_status,
-                gyro_status,
-                gyro_dps,
-                magnetic_field_tesla,
-                magnetic_field_rate_tesla_per_second,
-                magnetic_dipole_am2,
-                current_gain);
-            adcs_send_telemetry(&telemetry_packet);
+            rtems_interrupt_level level;
+            rtems_interrupt_disable(level);
+            latest_snapshot = snap;
+            rtems_interrupt_enable(level);
         }
 
         const rtems_interval elapsed_ticks =

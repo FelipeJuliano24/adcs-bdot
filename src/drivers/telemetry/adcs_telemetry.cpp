@@ -299,6 +299,22 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
                 break;
             }
 
+            case ADCS_TM_BDOT:
+            {
+                bdot_telemetry_snapshot_t snap;
+                bdot_get_telemetry_snapshot(&snap);
+                adcs_build_bdot_telemetry(
+                    pkt,
+                    snap.status,
+                    snap.gyro_status,
+                    snap.gyro_dps,
+                    snap.magnetic_field_tesla,
+                    snap.magnetic_field_rate_tesla_per_second,
+                    snap.magnetic_dipole_am2,
+                    snap.gain_am2_s_per_tesla);
+                break;
+            }
+
             default:
                 return -3;
         }

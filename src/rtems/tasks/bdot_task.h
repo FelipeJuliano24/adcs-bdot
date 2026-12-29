@@ -41,6 +41,23 @@ uint8_t bdot_get_enabled(void);
 /* Latest B-dot status byte (ADCS_BDOT_STATUS_*). */
 uint8_t bdot_get_status(void);
 
+/*
+ * Thread-safe snapshot of the latest B-dot control and sensor state,
+ * updated at 10 Hz by bdot_task and collected by housekeeping_task /
+ * on-demand telemetry (bdot_task never sends CSP packets directly).
+ */
+typedef struct {
+    uint8_t status;
+    uint8_t gyro_status;
+    float gyro_dps[3];
+    float magnetic_field_tesla[3];
+    float magnetic_field_rate_tesla_per_second[3];
+    float magnetic_dipole_am2[3];
+    float gain_am2_s_per_tesla;
+} bdot_telemetry_snapshot_t;
+
+void bdot_get_telemetry_snapshot(bdot_telemetry_snapshot_t *out);
+
 #ifdef __cplusplus
 }
 #endif
