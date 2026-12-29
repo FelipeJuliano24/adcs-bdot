@@ -4,7 +4,6 @@
 #include <unistd.h>
 #include <sys/ioctl.h>
 #include <dev/spi/spi.h>
-#include <stdio.h>
 #include <string.h>
 
 #define SPI_DEVICE_PATH "/dev/spi0"
@@ -35,7 +34,6 @@ void init_sensor_spi(void) {
 
     spi_fd = open(SPI_DEVICE_PATH, O_RDWR);
     if (spi_fd < 0) {
-        printf("Erro Crítico: Falha ao abrir %s\n", SPI_DEVICE_PATH);
         return;
     }
 
@@ -46,16 +44,13 @@ void init_sensor_spi(void) {
         0,
         &spi_mutex);
     if (status != RTEMS_SUCCESSFUL) {
-        printf("Erro Crítico: Falha ao criar mutex SPI\n");
         close(spi_fd);
         spi_fd = -1;
         return;
     }
 
-    ioctl(spi_fd, SPI_IOC_WR_MODE, &mode);
-    ioctl(spi_fd, SPI_IOC_WR_MAX_SPEED_HZ, &speed);
-    
-    printf("SPI inicializado com sucesso no fd: %d\n", spi_fd);
+    (void) ioctl(spi_fd, SPI_IOC_WR_MODE, &mode);
+    (void) ioctl(spi_fd, SPI_IOC_WR_MAX_SPEED_HZ, &speed);
 }
 
 uint8_t spi_read_register(uint8_t reg_address) {

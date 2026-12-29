@@ -61,6 +61,12 @@
 #define ADCS_CMD_SET_MODE           0x01U  /* [mode u8]: 0 disables B-dot, else enables. */
 #define ADCS_CMD_SET_BDOT_GAIN      0x02U  /* [gain float32, native IEEE-754 LE]. */
 #define ADCS_CMD_SET_BDOT_ENABLED   0x03U  /* [0 | 1]. */
+#define ADCS_CMD_SET_TIME           0x04U  /* [unix_utc_s u32 BE] (>= 2020-01-01). */
+#define ADCS_CMD_SET_TLE            0x05U  /* [line1 69B][line2 69B] = 138B NORAD TLE. */
+
+#define ADCS_CMD_SET_TIME_ARGS_SIZE 4U
+#define ADCS_CMD_SET_TLE_LINE_SIZE  69U
+#define ADCS_CMD_SET_TLE_ARGS_SIZE  (2U * ADCS_CMD_SET_TLE_LINE_SIZE)
 
 /* Command reply payload: [command ID][result]. */
 #define ADCS_CMD_RESULT_OK                0x00U

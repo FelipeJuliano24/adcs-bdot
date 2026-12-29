@@ -56,6 +56,9 @@ link_directories(${RTEMS_PC_LIBRARY_DIRS})
 # app
 add_executable(app
 # --- DRIVERS ---
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/bm1422agmv/bm1422agmv.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/drv8210/drv8210_mtq.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/i2c_commons.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/i3g4250d/i3g4250d.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/spi_commons.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/telemetry/adcs_telemetry.cpp

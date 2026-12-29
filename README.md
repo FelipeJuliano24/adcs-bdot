@@ -49,6 +49,7 @@ and RDP flags are rejected; an end-to-end `CRC32` flag is verified and removed.
 | Port | Service | Request → reply |
 | --- | --- | --- |
 | `1` | CSP ping | any data → same data |
+| `4` | CSP reboot | `uint32` magic `0x80078007` (BE) → Coast torquers + MCU reset |
 | `6` | CSP uptime | empty → `uint32` seconds (BE) |
 | `10` | Housekeeping | `[HK id]` (empty = `HK_ADCS_STATUS`) → `[HK id][payload]` |
 | `11` | Attitude telemetry | `[TM id]` → `[TM id][payload]` |
@@ -68,8 +69,10 @@ Telecommands (port `12`):
 | ID | Command | Arguments |
 | --- | --- | --- |
 | `0x01` | `ADCS_CMD_SET_MODE` | `u8`: `0` disables B-dot, otherwise enables |
-| `0x02` | `ADCS_CMD_SET_BDOT_GAIN` | `float32`, native IEEE-754 (little-endian) |
+| `0x02` | `ADCS_CMD_SET_BDOT_GAIN` | `float32`, native IEEE-754 (little-endian), finite and `0..1e6` |
 | `0x03` | `ADCS_CMD_SET_BDOT_ENABLED` | `u8`: `0` disable (torquer zeroed), `1` enable |
+| `0x04` | `ADCS_CMD_SET_TIME` | `uint32` (BE): Unix UTC epoch seconds (`>= 2020-01-01T00:00:00Z`) |
+| `0x05` | `ADCS_CMD_SET_TLE` | `138 B` ASCII: NORAD TLE line 1 (`69 B`) + line 2 (`69 B`) |
 
 Command results: `0x00` OK, `0x01` unknown command, `0x02` invalid length,
 `0x03` invalid argument.

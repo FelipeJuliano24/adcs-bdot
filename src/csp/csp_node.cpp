@@ -39,10 +39,26 @@
 #include "adcs_csp.h"
 #include "csp_codec.h"
 #include "csp_packet.h"
+#include "../drivers/drv8210/drv8210_mtq.h"
 #include "../drivers/utils/adcs.h"
 #include "../drivers/telemetry/adcs_telemetry.h"
+#include "../rtems/tasks/orbit_prediction_task.h"
 
 namespace {
+
+/* ARMv7-M / ST PM0214 Section 4.4.4 SCB->AIRCR system reset definitions. */
+constexpr uintptr_t SCB_AIRCR_ADDRESS = 0xE000ED0CU;
+constexpr uint32_t SCB_AIRCR_VECTKEY = 0x05FA0000U;
+constexpr uint32_t SCB_AIRCR_PRIGROUP_MASK = 0x00000700U;
+constexpr uint32_t SCB_AIRCR_SYSRESETREQ = (1UL << 2U);
+
+uint32_t get_u32_be(const uint8_t *source)
+{
+    return (static_cast<uint32_t>(source[0]) << 24U) |
+           (static_cast<uint32_t>(source[1]) << 16U) |
+           (static_cast<uint32_t>(source[2]) << 8U) |
+           static_cast<uint32_t>(source[3]);
+}
 
 /* Address a response to the requester, from the port that was requested. */
 void address_reply(const csp_packet_t *request, csp_packet_t *reply)
@@ -152,8 +168,9 @@ uint8_t execute_command(uint8_t command, const uint8_t *args, uint16_t length)
                 return ADCS_CMD_RESULT_INVALID_LENGTH;
             }
             memcpy(&gain, args, sizeof(gain));
-            adcs_set_bdot_gain(gain);
-            return ADCS_CMD_RESULT_OK;
+            return adcs_set_bdot_gain(gain)
+                ? ADCS_CMD_RESULT_OK
+                : ADCS_CMD_RESULT_INVALID_ARGUMENT;
         }
 
         case ADCS_CMD_SET_BDOT_ENABLED:
@@ -165,6 +182,30 @@ uint8_t execute_command(uint8_t command, const uint8_t *args, uint16_t length)
             }
             adcs_set_bdot_enabled(args[0]);
             return ADCS_CMD_RESULT_OK;
+
+        case ADCS_CMD_SET_TIME:
+        {
+            if (length != ADCS_CMD_SET_TIME_ARGS_SIZE) {
+                return ADCS_CMD_RESULT_INVALID_LENGTH;
+            }
+            const uint32_t unix_seconds = get_u32_be(args);
+            return orbit_prediction_set_unix_time(unix_seconds)
+                ? ADCS_CMD_RESULT_OK
+                : ADCS_CMD_RESULT_INVALID_ARGUMENT;
+        }
+
+        case ADCS_CMD_SET_TLE:
+        {
+            if (length != ADCS_CMD_SET_TLE_ARGS_SIZE) {
+                return ADCS_CMD_RESULT_INVALID_LENGTH;
+            }
+            const char *const line_1 = reinterpret_cast<const char *>(args);
+            const char *const line_2 =
+                reinterpret_cast<const char *>(args + ADCS_CMD_SET_TLE_LINE_SIZE);
+            return orbit_prediction_set_tle(line_1, line_2)
+                ? ADCS_CMD_RESULT_OK
+                : ADCS_CMD_RESULT_INVALID_ARGUMENT;
+        }
 
         default:
             return ADCS_CMD_RESULT_UNKNOWN_COMMAND;
@@ -196,7 +237,50 @@ void report_parser_error(int status, uint16_t size)
     (void) adcs_send_telemetry(&event);
 }
 
+/*
+ * CSP_PORT_REBOOT: standard libcsp 1.x reboot service.
+ * Requires exact 4-byte big-endian CSP_REBOOT_MAGIC (0x80078007).
+ * Places magnetorquers in safe Coast/Hi-Z before triggering Cortex-M4 reset.
+ */
+void handle_reboot(const csp_packet_t *request)
+{
+    if (request->length != 4U || get_u32_be(request->data) != CSP_REBOOT_MAGIC) {
+        report_parser_error(CSP_PARSE_ERROR_INVALID_ARGUMENT, request->length);
+        return;
+    }
+
+    adcs_set_bdot_enabled(0U);
+    drv8210_mtq_coast_all();
+    (void) rtems_task_wake_after(2U);
+    adcs_hw_system_reset();
+}
+
 } // namespace
+
+extern "C" void __attribute__((weak)) adcs_hw_system_reset(void)
+{
+    volatile uint32_t *const aircr =
+        reinterpret_cast<volatile uint32_t *>(SCB_AIRCR_ADDRESS);
+
+#if defined(__arm__) || defined(__thumb__)
+    __asm__ volatile("dsb" ::: "memory");
+#else
+    __sync_synchronize();
+#endif
+
+    *aircr = SCB_AIRCR_VECTKEY |
+        (*aircr & SCB_AIRCR_PRIGROUP_MASK) |
+        SCB_AIRCR_SYSRESETREQ;
+
+#if defined(__arm__) || defined(__thumb__)
+    __asm__ volatile("dsb" ::: "memory");
+#else
+    __sync_synchronize();
+#endif
+
+    while (true) {
+    }
+}
 
 extern "C" void csp_node_handle_frame(const uint8_t *frame, uint16_t size)
 {
@@ -218,6 +302,10 @@ extern "C" void csp_node_handle_frame(const uint8_t *frame, uint16_t size)
 
         case CSP_PORT_PING:
             handle_ping(&request);
+            break;
+
+        case CSP_PORT_REBOOT:
+            handle_reboot(&request);
             break;
 
         case CSP_PORT_UPTIME:

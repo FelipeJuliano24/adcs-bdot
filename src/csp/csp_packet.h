@@ -82,6 +82,9 @@
 #define CSP_PORT_BUF_FREE  5U
 #define CSP_PORT_UPTIME    6U
 
+/* Standard libcsp 1.x reboot magic word (transmitted 32-bit big-endian). */
+#define CSP_REBOOT_MAGIC   0x80078007U
+
 typedef struct {
     uint8_t priority;
     uint8_t source;

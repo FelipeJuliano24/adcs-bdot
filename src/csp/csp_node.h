@@ -14,6 +14,9 @@ extern "C" {
  */
 void csp_node_handle_frame(const uint8_t *frame, uint16_t size);
 
+/* Weak Cortex-M4 SCB->AIRCR SYSRESETREQ hook (overridable in host tests). */
+void adcs_hw_system_reset(void);
+
 #ifdef __cplusplus
 }
 #endif
