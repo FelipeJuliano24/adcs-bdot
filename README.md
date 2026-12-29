@@ -78,7 +78,7 @@ Command results: `0x00` OK, `0x01` unknown command, `0x02` invalid length,
 `0x03` invalid argument.
 
 RX is interrupt-driven: the USART ISR only moves bytes into a 2048-byte
-single-producer/single-consumer ring and signals the reports task with an
+single-producer/single-consumer ring and signals `tm_tc_task` with an
 RTEMS event. KISS decoding, CRC validation, CSP routing, and command replies
 run in task context; the application never polls the UART receive register.
 Hardware line errors and ring overflow are emitted as

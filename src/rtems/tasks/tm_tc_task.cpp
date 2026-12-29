@@ -1,3 +1,5 @@
+#include "tm_tc_task.h"
+
 #include <rtems.h>
 
 #include "../../drivers/uart/obdh_uart.h"
@@ -14,7 +16,7 @@ namespace {
 constexpr rtems_interval UART_REINITIALISATION_TICKS = 1000U;
 constexpr rtems_interval UART_WORKER_TICKS = 10U;
 
-/* Owned exclusively by send_reports_task; kept off its stack. */
+/* Owned exclusively by tm_tc_task; kept off its stack. */
 csp_kiss_decoder_t kiss_decoder;
 csp_packet_t tx_packet;
 uint8_t tx_frame[CSP_FRAME_MAX_SIZE];
@@ -42,7 +44,7 @@ void report_link_error(const obdh_uart_rx_diagnostics_t &diagnostics)
     (void) adcs_send_telemetry(&error_packet);
 }
 
-void receive_obdh_telecommands()
+void receive_tc_frames()
 {
     uint8_t byte = 0U;
 
@@ -64,7 +66,7 @@ void receive_obdh_telecommands()
     }
 }
 
-void transmit_packet(const csp_packet_t *packet)
+void transmit_tm_packet(const csp_packet_t *packet)
 {
     const uint16_t frame_size = csp_encode(packet, tx_frame, sizeof(tx_frame));
     if (frame_size == 0U) {
@@ -77,64 +79,73 @@ void transmit_packet(const csp_packet_t *packet)
     }
 }
 
+void flush_rx_and_diagnostics()
+{
+    receive_tc_frames();
+
+    obdh_uart_rx_diagnostics_t diagnostics = {};
+    obdh_uart_take_rx_diagnostics(&diagnostics);
+    report_link_error(diagnostics);
+}
+
+void transmit_pending_tm()
+{
+    size_t received_size = 0U;
+
+    while (rtems_message_queue_receive(
+               queue_tx,
+               &tx_packet,
+               &received_size,
+               RTEMS_NO_WAIT,
+               0U) == RTEMS_SUCCESSFUL) {
+        if (received_size == sizeof(tx_packet)) {
+            transmit_tm_packet(&tx_packet);
+        }
+
+        /* Keep RX responsive and heartbeat fresh during multi-packet bursts. */
+        watchdog_register_heartbeat(WDOG_TASK_TMTC);
+        flush_rx_and_diagnostics();
+    }
+}
+
 } // namespace
 
 /*
- * OBDH CSP link task.
+ * OBDH TM/TC communication task (CSP v1 over KISS on USART3).
  *
- * Every producer (B-dot, housekeeping, CSP replies and parser errors) sends a
- * fully-addressed csp_packet_t to queue_tx.  This is the only UART
- * transmitter: it serialises each packet as a CSP v1 frame (header | data |
- * CRC32C) wrapped in KISS framing.  The USART RX ISR only buffers bytes and
- * signals this task, so KISS decoding, CSP routing and command execution never
- * run in interrupt context.
+ * Sole owner of the OBDH UART link in both directions:
+ *   - RX (TC): drains ISR-buffered bytes, decodes KISS/CSP frames, and
+ *     dispatches telecommands and on-demand HK/TM requests via csp_node.
+ *   - TX (TM): drains queue_tx (populated by housekeeping_task, CSP replies,
+ *     and link/parser error events), encodes CSP+KISS, and writes to USART3.
  */
-extern "C" rtems_task send_reports_task(rtems_task_argument argument)
+extern "C" rtems_task tm_tc_task(rtems_task_argument argument)
 {
     (void) argument;
 
     rtems_status_code init_status = RTEMS_UNSATISFIED;
     while (init_status != RTEMS_SUCCESSFUL) {
-        watchdog_register_heartbeat(WDOG_TASK_TMTX);
+        watchdog_register_heartbeat(WDOG_TASK_TMTC);
         init_status = obdh_uart_init(rtems_task_self());
         if (init_status != RTEMS_SUCCESSFUL) {
             /* USART3 is the CSP link; never emit console bytes on this port. */
-            rtems_task_wake_after(UART_REINITIALISATION_TICKS);
+            (void) rtems_task_wake_after(UART_REINITIALISATION_TICKS);
         }
     }
 
     csp_kiss_decoder_reset(&kiss_decoder);
 
     while (true) {
-        size_t received_size = 0U;
-
-        watchdog_register_heartbeat(WDOG_TASK_TMTX);
+        watchdog_register_heartbeat(WDOG_TASK_TMTC);
 
         rtems_event_set events = 0U;
-        const rtems_status_code event_status = rtems_event_receive(
+        (void) rtems_event_receive(
             OBDH_UART_RX_EVENT,
             RTEMS_EVENT_ANY | RTEMS_WAIT,
             UART_WORKER_TICKS,
             &events);
 
-        if (event_status == RTEMS_SUCCESSFUL &&
-            (events & OBDH_UART_RX_EVENT) != 0U) {
-            receive_obdh_telecommands();
-        }
-
-        obdh_uart_rx_diagnostics_t diagnostics = {};
-        obdh_uart_take_rx_diagnostics(&diagnostics);
-        report_link_error(diagnostics);
-
-        const rtems_status_code queue_status = rtems_message_queue_receive(
-            queue_tx,
-            &tx_packet,
-            &received_size,
-            RTEMS_NO_WAIT,
-            0U);
-
-        if (queue_status == RTEMS_SUCCESSFUL && received_size == sizeof(tx_packet)) {
-            transmit_packet(&tx_packet);
-        }
+        flush_rx_and_diagnostics();
+        transmit_pending_tm();
     }
 }

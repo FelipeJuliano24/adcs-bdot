@@ -78,8 +78,8 @@ constexpr uint32_t RCC_CSR_RESET_FLAGS_MASK = 0xFE000000UL;
 constexpr uint32_t WATCHDOG_PERIOD_MS = 500U;
 constexpr uint32_t TASK_DEADLINE_MS[WDOG_TASK_COUNT] = {
     1500U, /* WDOG_TASK_BDOT: 100 ms nominal period (15x margin) */
-    2000U, /* WDOG_TASK_TMTX: 10 ms poll / 100 ms TX timeout */
-    2000U, /* WDOG_TASK_HKEP: 10 ms loop period */
+    2000U, /* WDOG_TASK_TMTC: 10 ms poll / 100 ms TX timeout */
+    2000U, /* WDOG_TASK_HKEP: 100 ms base step */
     5000U  /* WDOG_TASK_ORBT: 30 s orbit period sliced in 1 s heartbeat steps */
 };
 

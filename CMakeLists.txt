@@ -85,7 +85,7 @@ add_executable(app
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/bdot_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/housekeeping_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/orbit_prediction_task.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/sendreports_task.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/tm_tc_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/watchdogtask.cpp
 )
 

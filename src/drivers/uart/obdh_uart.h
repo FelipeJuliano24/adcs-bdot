@@ -72,7 +72,7 @@ void obdh_uart_take_rx_diagnostics(obdh_uart_rx_diagnostics_t *diagnostics);
 /*
  * Transmits raw bytes (an already KISS-encoded CSP frame) and waits for the
  * last stop bit.  The driver is protocol-agnostic.  The caller owns the UART
- * transmitter; this application uses the reports task as its sole transmitter.
+ * transmitter; this application uses tm_tc_task as its sole UART owner.
  */
 obdh_uart_status_t obdh_uart_write(const uint8_t *data, size_t length);
 

@@ -24,7 +24,7 @@
 #include "tasks/bdot_task.h"
 #include "tasks/housekeeping_task.h"
 #include "tasks/orbit_prediction_task.h"
-#include "tasks/sendreports_task.h"
+#include "tasks/tm_tc_task.h"
 #include "tasks/watchdogtask.h"
 
 
@@ -38,12 +38,12 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
     rtems_id bdot_task_id;
     rtems_id housekeeping_task_id;
     rtems_id orbit_prediction_task_id;
-    rtems_id send_reports_task_id;
+    rtems_id tm_tc_task_id;
     rtems_id watchdog_task_id;
     rtems_name bdot_task_name = rtems_build_name('B', 'D', 'O', 'T');
     rtems_name housekeeping_task_name = rtems_build_name('H', 'K', 'E', 'P');
     rtems_name orbit_prediction_task_name = rtems_build_name('O', 'R', 'B', 'T');
-    rtems_name send_reports_task_name = rtems_build_name('T', 'M', 'T', 'X');
+    rtems_name tm_tc_task_name = rtems_build_name('T', 'M', 'T', 'C');
     rtems_name watchdog_task_name = rtems_build_name('W', 'D', 'O', 'G');
     rtems_status_code status;
 
@@ -130,21 +130,21 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
         ADCS_LOG("Erro: Falha ao iniciar a tarefa housekeeping (%s)\n", rtems_status_text(status));
     }
 
-    /* 5. Criação e início da task do enlace UART de telemetria/telecomando. */
+    /* 5. Criação e início da task de comunicação TM/TC (CSP/KISS via USART3). */
     status = rtems_task_create(
-        send_reports_task_name,
+        tm_tc_task_name,
         15,
         RTEMS_MINIMUM_STACK_SIZE * 2,
         RTEMS_DEFAULT_MODES,
         RTEMS_DEFAULT_ATTRIBUTES,
-        &send_reports_task_id
+        &tm_tc_task_id
     );
 
     if (status == RTEMS_SUCCESSFUL) {
-        status = rtems_task_start(send_reports_task_id, send_reports_task, 0);
+        status = rtems_task_start(tm_tc_task_id, tm_tc_task, 0);
     }
     if (status != RTEMS_SUCCESSFUL) {
-        ADCS_LOG("Erro: Falha ao iniciar a tarefa de telemetria (%s)\n", rtems_status_text(status));
+        ADCS_LOG("Erro: Falha ao iniciar a tarefa TM/TC (%s)\n", rtems_status_text(status));
     }
 
     /* 6. Criação e início da task supervisora de Watchdog (menor prioridade: 25). */

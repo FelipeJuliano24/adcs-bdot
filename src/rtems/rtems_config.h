@@ -31,7 +31,7 @@
 /* ========================================================= */
 /* 4. Configuração de Memória                                */
 /* ========================================================= */
-/* Extra stacks: bdot (+1), orbit (+2), send_reports (+1), headroom (+1). */
+/* Extra stacks: bdot (+1), orbit (+2), tm_tc (+1), headroom (+1). */
 #define CONFIGURE_EXTRA_TASK_STACKS (5 * RTEMS_MINIMUM_STACK_SIZE)
 
 /* ========================================================= */

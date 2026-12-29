@@ -38,7 +38,7 @@
 
 typedef enum {
     WDOG_TASK_BDOT = 0,
-    WDOG_TASK_TMTX = 1,
+    WDOG_TASK_TMTC = 1,
     WDOG_TASK_HKEP = 2,
     WDOG_TASK_ORBT = 3,
     WDOG_TASK_COUNT = 4
