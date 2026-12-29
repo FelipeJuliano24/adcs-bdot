@@ -7,8 +7,11 @@
 #include "../../csp/adcs_csp.h"
 #include "../utils/HK_ADCS_STATUS.h"
 #include "../i3g4250d/i3g4250d.h"
+#include "../bm1422agmv/bm1422agmv.h"
 #include "../../rtems/queues/queues.h"
+#include "../../rtems/tasks/bdot_task.h"
 #include "../../rtems/tasks/orbit_prediction_task.h"
+#include "../../rtems/tasks/watchdogtask.h"
 
 namespace {
 
@@ -227,9 +230,25 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
             {
                 const uint8_t adcs_status = get_status();
                 uint8_t *payload = initialise_hk(pkt, HK_ADCS_FAULTS, 1U);
+                uint8_t fault_bits = 0x00U;
 
-                /* Bit 0: I3G4250D/SPI communication unavailable. */
-                payload[0] = adcs_status == 0xff ? 0x01 : 0x00;
+                /*
+                 * Fault bitmask:
+                 *   Bit 0 (0x01): I3G4250D/SPI communication unavailable
+                 *   Bit 1 (0x02): BM1422AGMV/I2C magnetometer unavailable
+                 *   Bit 2 (0x04): Previous boot caused by IWDG watchdog reset
+                 */
+                if (adcs_status == 0xffU) {
+                    fault_bits |= 0x01U;
+                }
+                if (!bm1422agmv_is_healthy()) {
+                    fault_bits |= 0x02U;
+                }
+                if (watchdog_was_iwdg_reset()) {
+                    fault_bits |= 0x04U;
+                }
+
+                payload[0] = fault_bits;
                 append_orbit_location(pkt, 1U);
                 break;
             }
@@ -250,7 +269,7 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
             case ADCS_TM_GYRO:
             {
                 float gyro_dps[3] = {0.0f, 0.0f, 0.0f};
-                const uint8_t gyro_status = gyro_i3g4250d_read_dps(
+                const uint8_t gyro_status = gyro_i3g4250d_get_last_dps(
                     &gyro_dps[0],
                     &gyro_dps[1],
                     &gyro_dps[2])
@@ -262,13 +281,23 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
             }
 
             case ADCS_TM_BFIELD:
-                /* Magnetometer not available yet: zero-filled. */
-                (void) initialise_tm(pkt, ADCS_TM_BFIELD, 12U);
+            {
+                float bfield[3] = {0.0f, 0.0f, 0.0f};
+                uint8_t *payload = initialise_tm(pkt, ADCS_TM_BFIELD, 12U);
+                if (bm1422agmv_get_last_tesla(&bfield[0], &bfield[1], &bfield[2])) {
+                    for (uint8_t axis = 0U; axis < 3U; ++axis) {
+                        put_float(&payload[axis * sizeof(float)], bfield[axis]);
+                    }
+                }
                 break;
+            }
 
             case ADCS_TM_CONTROL_MODE:
-                (void) initialise_tm(pkt, ADCS_TM_CONTROL_MODE, 1U);
+            {
+                uint8_t *payload = initialise_tm(pkt, ADCS_TM_CONTROL_MODE, 1U);
+                payload[0] = bdot_get_status();
                 break;
+            }
 
             default:
                 return -3;
