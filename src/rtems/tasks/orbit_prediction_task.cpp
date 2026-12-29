@@ -2,7 +2,8 @@
 
 #include <cmath>
 #include <cstring>
-#include <ctime>
+
+#include "watchdogtask.h"
 
 extern "C" {
 #include <predict/predict.h>
@@ -16,10 +17,8 @@ constexpr double RADIANS_TO_DEGREES = 57.2957795130823208768;
 
 /*
  * Supply the mission TLE through the CMake cache variables
- * ORBIT_PREDICTION_TLE_LINE_1 and ORBIT_PREDICTION_TLE_LINE_2.
- *
- * Empty defaults intentionally disable propagation.  An arbitrary example TLE
- * would report a convincing, but incorrect, CubeSat location.
+ * ORBIT_PREDICTION_TLE_LINE_1 and ORBIT_PREDICTION_TLE_LINE_2, or upload one
+ * at runtime via the CSP ADCS_CMD_SET_TLE telecommand.
  */
 #ifndef ORBIT_PREDICTION_TLE_LINE_1
 #define ORBIT_PREDICTION_TLE_LINE_1 ""
@@ -38,6 +37,16 @@ struct location_t {
 struct geo_point_t {
     double latitude_degrees;
     double longitude_degrees;
+};
+
+/*
+ * Each slot owns its sgp4/sdp4 storage so predict_orbital_elements_t::ephemeris_data
+ * always points to valid static memory (never a stack temporary).
+ */
+struct tle_slot_t {
+    predict_orbital_elements_t elements;
+    predict_sgp4 sgp4;
+    predict_sdp4 sdp4;
 };
 
 /*
@@ -62,12 +71,33 @@ constexpr geo_point_t BRAZIL_GEOFENCE[] = {
 rtems_id location_lock = RTEMS_ID_NONE;
 location_t latest_location = { 0.0f, 0.0f, ORBIT_PREDICTION_STATUS_UNAVAILABLE };
 
-bool is_tle_configured()
+tle_slot_t tle_slots[2] = {};
+uint8_t active_tle_slot = 0U;
+bool has_valid_tle = false;
+bool was_inside_brazil = false;
+volatile bool orbit_force_recompute = false;
+
+bool lock_orbit()
+{
+    return location_lock != RTEMS_ID_NONE &&
+        rtems_semaphore_obtain(location_lock, RTEMS_WAIT, RTEMS_NO_TIMEOUT) ==
+            RTEMS_SUCCESSFUL;
+}
+
+void unlock_orbit()
+{
+    if (location_lock != RTEMS_ID_NONE) {
+        (void) rtems_semaphore_release(location_lock);
+    }
+}
+
+bool is_compile_time_tle_configured()
 {
     const char *const line_1 = ORBIT_PREDICTION_TLE_LINE_1;
     const char *const line_2 = ORBIT_PREDICTION_TLE_LINE_2;
 
-    return std::strlen(line_1) >= 69U && std::strlen(line_2) >= 69U &&
+    return std::strlen(line_1) >= ORBIT_PREDICTION_TLE_LINE_LENGTH &&
+        std::strlen(line_2) >= ORBIT_PREDICTION_TLE_LINE_LENGTH &&
         line_1[0] == '1' && line_2[0] == '2';
 }
 
@@ -77,34 +107,23 @@ bool current_unix_time(uint64_t *timestamp)
         return false;
     }
 
-    rtems_time_of_day tod;
+    rtems_time_of_day tod = {};
     if (rtems_clock_get_tod(&tod) != RTEMS_SUCCESSFUL ||
         tod.year < MINIMUM_VALID_UTC_YEAR) {
         return false;
     }
 
-    const time_t now = time(nullptr);
-    if (now <= 0) {
-        return false;
-    }
-
-    *timestamp = static_cast<uint64_t>(now);
-    return true;
+    return orbit_rtems_tod_to_unix(&tod, timestamp);
 }
 
-void publish_location(float latitude_degrees, float longitude_degrees, uint8_t status)
+void publish_location_locked(
+    float latitude_degrees,
+    float longitude_degrees,
+    uint8_t status)
 {
-    if (location_lock == RTEMS_ID_NONE) {
-        return;
-    }
-
-    if (rtems_semaphore_obtain(location_lock, RTEMS_WAIT, RTEMS_NO_TIMEOUT) ==
-        RTEMS_SUCCESSFUL) {
-        latest_location.latitude_degrees = latitude_degrees;
-        latest_location.longitude_degrees = longitude_degrees;
-        latest_location.status = status;
-        (void) rtems_semaphore_release(location_lock);
-    }
+    latest_location.latitude_degrees = latitude_degrees;
+    latest_location.longitude_degrees = longitude_degrees;
+    latest_location.status = status;
 }
 
 bool is_inside_brazil(double latitude_degrees, double longitude_degrees)
@@ -142,26 +161,202 @@ bool is_inside_brazil(double latitude_degrees, double longitude_degrees)
 void wait_for_next_prediction()
 {
     const rtems_interval ticks_per_second = rtems_clock_get_ticks_per_second();
-    const rtems_interval period_ticks =
-        ticks_per_second == 0U ? 1U : ticks_per_second * ORBIT_PREDICTION_PERIOD_SECONDS;
+    const rtems_interval one_second_ticks =
+        ticks_per_second == 0U ? 1U : ticks_per_second;
 
-    (void) rtems_task_wake_after(period_ticks);
+    for (rtems_interval elapsed_seconds = 0U;
+         elapsed_seconds < ORBIT_PREDICTION_PERIOD_SECONDS;
+         ++elapsed_seconds) {
+        watchdog_register_heartbeat(WDOG_TASK_ORBT);
+        if (orbit_force_recompute) {
+            orbit_force_recompute = false;
+            return;
+        }
+        (void) rtems_task_wake_after(one_second_ticks);
+    }
+    watchdog_register_heartbeat(WDOG_TASK_ORBT);
+    orbit_force_recompute = false;
 }
 
 } // namespace
 
-extern "C" rtems_status_code orbit_prediction_init(void)
+extern "C" bool orbit_tle_verify_checksum(
+    const char line[ORBIT_PREDICTION_TLE_LINE_LENGTH])
 {
-    if (location_lock != RTEMS_ID_NONE) {
-        return RTEMS_SUCCESSFUL;
+    if (!line) {
+        return false;
     }
 
-    return rtems_semaphore_create(
-        rtems_build_name('O', 'R', 'B', 'L'),
-        1U,
-        RTEMS_BINARY_SEMAPHORE | RTEMS_PRIORITY | RTEMS_INHERIT_PRIORITY,
-        0U,
-        &location_lock);
+    uint32_t sum = 0U;
+    for (size_t i = 0U; i < ORBIT_PREDICTION_TLE_LINE_LENGTH - 1U; ++i) {
+        const char ch = line[i];
+        if (ch >= '0' && ch <= '9') {
+            sum += static_cast<uint32_t>(ch - '0');
+        } else if (ch == '-') {
+            sum += 1U;
+        }
+    }
+
+    const char expected = static_cast<char>('0' + (sum % 10U));
+    return line[ORBIT_PREDICTION_TLE_LINE_LENGTH - 1U] == expected;
+}
+
+extern "C" bool orbit_unix_to_rtems_tod(
+    uint32_t unix_seconds,
+    rtems_time_of_day *tod)
+{
+    if (!tod) {
+        return false;
+    }
+
+    /* Howard Hinnant's civil-from-days algorithm (allocation-free, exact leap years). */
+    const uint32_t days_since_epoch = unix_seconds / 86400U;
+    const uint32_t seconds_of_day = unix_seconds % 86400U;
+
+    const int64_t z = static_cast<int64_t>(days_since_epoch) + 719468LL;
+    const int64_t era = (z >= 0 ? z : z - 146096LL) / 146097LL;
+    const uint64_t doe = static_cast<uint64_t>(z - era * 146097LL);
+    const uint64_t yoe =
+        (doe - doe / 1460ULL + doe / 36524ULL - doe / 146096ULL) / 365ULL;
+    int64_t y = static_cast<int64_t>(yoe) + era * 400LL;
+    const uint64_t doy = doe - (365ULL * yoe + yoe / 4ULL - yoe / 100ULL);
+    const uint64_t mp = (5ULL * doy + 2ULL) / 153ULL;
+    const uint64_t d = doy - (153ULL * mp + 2ULL) / 5ULL + 1ULL;
+    const uint64_t m = (mp < 10ULL) ? (mp + 3ULL) : (mp - 9ULL);
+    y += (m <= 2ULL) ? 1LL : 0LL;
+
+    tod->year = static_cast<uint32_t>(y);
+    tod->month = static_cast<uint32_t>(m);
+    tod->day = static_cast<uint32_t>(d);
+    tod->hour = seconds_of_day / 3600U;
+    tod->minute = (seconds_of_day % 3600U) / 60U;
+    tod->second = seconds_of_day % 60U;
+    tod->ticks = 0U;
+    return true;
+}
+
+extern "C" bool orbit_rtems_tod_to_unix(
+    const rtems_time_of_day *tod,
+    uint64_t *unix_seconds)
+{
+    if (!tod || !unix_seconds ||
+        tod->year < 1970U || tod->month < 1U || tod->month > 12U ||
+        tod->day < 1U || tod->day > 31U ||
+        tod->hour > 23U || tod->minute > 59U || tod->second > 59U) {
+        return false;
+    }
+
+    int64_t y = static_cast<int64_t>(tod->year) - (tod->month <= 2U ? 1LL : 0LL);
+    const int64_t era = (y >= 0 ? y : y - 399LL) / 400LL;
+    const uint64_t yoe = static_cast<uint64_t>(y - era * 400LL);
+    const uint64_t m = static_cast<uint64_t>(tod->month);
+    const uint64_t doy =
+        (153ULL * (m > 2ULL ? (m - 3ULL) : (m + 9ULL)) + 2ULL) / 5ULL +
+        static_cast<uint64_t>(tod->day) - 1ULL;
+    const uint64_t doe = yoe * 365ULL + yoe / 4ULL - yoe / 100ULL + doy;
+    const int64_t days = era * 146097LL + static_cast<int64_t>(doe) - 719468LL;
+
+    if (days < 0) {
+        return false;
+    }
+
+    *unix_seconds = static_cast<uint64_t>(days) * 86400ULL +
+        static_cast<uint64_t>(tod->hour) * 3600ULL +
+        static_cast<uint64_t>(tod->minute) * 60ULL +
+        static_cast<uint64_t>(tod->second);
+    return true;
+}
+
+extern "C" bool orbit_prediction_set_unix_time(uint32_t unix_seconds)
+{
+    if (unix_seconds < ORBIT_PREDICTION_MIN_UNIX_TIME) {
+        return false;
+    }
+
+    rtems_time_of_day tod = {};
+    if (!orbit_unix_to_rtems_tod(unix_seconds, &tod)) {
+        return false;
+    }
+
+    if (rtems_clock_set(&tod) != RTEMS_SUCCESSFUL) {
+        return false;
+    }
+
+    orbit_force_recompute = true;
+    return true;
+}
+
+extern "C" bool orbit_prediction_set_tle(
+    const char line_1[ORBIT_PREDICTION_TLE_LINE_LENGTH],
+    const char line_2[ORBIT_PREDICTION_TLE_LINE_LENGTH])
+{
+    if (!line_1 || !line_2) {
+        return false;
+    }
+
+    char buf_1[ORBIT_PREDICTION_TLE_LINE_LENGTH + 1U];
+    char buf_2[ORBIT_PREDICTION_TLE_LINE_LENGTH + 1U];
+    std::memcpy(buf_1, line_1, ORBIT_PREDICTION_TLE_LINE_LENGTH);
+    std::memcpy(buf_2, line_2, ORBIT_PREDICTION_TLE_LINE_LENGTH);
+    buf_1[ORBIT_PREDICTION_TLE_LINE_LENGTH] = '\0';
+    buf_2[ORBIT_PREDICTION_TLE_LINE_LENGTH] = '\0';
+
+    if (buf_1[0] != '1' || buf_2[0] != '2' ||
+        !orbit_tle_verify_checksum(buf_1) ||
+        !orbit_tle_verify_checksum(buf_2)) {
+        return false;
+    }
+
+    if (!lock_orbit()) {
+        return false;
+    }
+
+    const uint8_t next_slot = static_cast<uint8_t>(active_tle_slot ^ 1U);
+    tle_slot_t &slot = tle_slots[next_slot];
+    std::memset(&slot, 0, sizeof(slot));
+
+    const predict_orbital_elements_t *const parsed = predict_parse_tle(
+        &slot.elements,
+        &slot.sgp4,
+        &slot.sdp4,
+        buf_1,
+        buf_2);
+
+    if (!parsed) {
+        unlock_orbit();
+        return false;
+    }
+
+    active_tle_slot = next_slot;
+    has_valid_tle = true;
+    was_inside_brazil = false;
+    orbit_force_recompute = true;
+    unlock_orbit();
+    return true;
+}
+
+extern "C" rtems_status_code orbit_prediction_init(void)
+{
+    if (location_lock == RTEMS_ID_NONE) {
+        const rtems_status_code status = rtems_semaphore_create(
+            rtems_build_name('O', 'R', 'B', 'L'),
+            1U,
+            RTEMS_BINARY_SEMAPHORE | RTEMS_PRIORITY | RTEMS_INHERIT_PRIORITY,
+            0U,
+            &location_lock);
+        if (status != RTEMS_SUCCESSFUL) {
+            return status;
+        }
+    }
+
+    /* Load optional compile-time mission TLE if provided via CMake. */
+    if (is_compile_time_tle_configured()) {
+        (void) orbit_prediction_set_tle(
+            ORBIT_PREDICTION_TLE_LINE_1,
+            ORBIT_PREDICTION_TLE_LINE_2);
+    }
+
+    return RTEMS_SUCCESSFUL;
 }
 
 extern "C" bool orbit_prediction_get_latest(
@@ -177,91 +372,91 @@ extern "C" bool orbit_prediction_get_latest(
     *longitude_degrees = 0.0f;
     *status = ORBIT_PREDICTION_STATUS_UNAVAILABLE;
 
-    if (location_lock == RTEMS_ID_NONE) {
-        return false;
-    }
-
-    if (rtems_semaphore_obtain(location_lock, RTEMS_WAIT, RTEMS_NO_TIMEOUT) !=
-        RTEMS_SUCCESSFUL) {
+    if (!lock_orbit()) {
         return false;
     }
 
     *latitude_degrees = latest_location.latitude_degrees;
     *longitude_degrees = latest_location.longitude_degrees;
     *status = latest_location.status;
-    (void) rtems_semaphore_release(location_lock);
+    unlock_orbit();
 
     return *status == ORBIT_PREDICTION_STATUS_VALID ||
         *status == ORBIT_PREDICTION_STATUS_INSIDE_BRAZIL;
+}
+
+extern "C" bool orbit_prediction_step_once(void)
+{
+    if (!lock_orbit()) {
+        return false;
+    }
+
+    if (!has_valid_tle) {
+        was_inside_brazil = false;
+        publish_location_locked(0.0f, 0.0f, ORBIT_PREDICTION_STATUS_INVALID_TLE);
+        unlock_orbit();
+        return false;
+    }
+
+    uint64_t unix_time = 0U;
+    if (!current_unix_time(&unix_time)) {
+        was_inside_brazil = false;
+        publish_location_locked(0.0f, 0.0f, ORBIT_PREDICTION_STATUS_INVALID_TIME);
+        unlock_orbit();
+        return false;
+    }
+
+    struct predict_position position = {};
+    const predict_orbital_elements_t *const elements =
+        &tle_slots[active_tle_slot].elements;
+
+    if (predict_orbit(
+            elements,
+            &position,
+            julian_from_timestamp(unix_time)) != 0 ||
+        position.decayed ||
+        !std::isfinite(position.latitude) ||
+        !std::isfinite(position.longitude)) {
+        was_inside_brazil = false;
+        publish_location_locked(
+            0.0f,
+            0.0f,
+            ORBIT_PREDICTION_STATUS_PROPAGATION_ERROR);
+        unlock_orbit();
+        return false;
+    }
+
+    const float latitude_degrees = static_cast<float>(
+        position.latitude * RADIANS_TO_DEGREES);
+    const float longitude_degrees = static_cast<float>(
+        position.longitude * RADIANS_TO_DEGREES);
+    const bool is_now_inside_brazil =
+        is_inside_brazil(latitude_degrees, longitude_degrees);
+    const uint8_t status = is_now_inside_brazil
+        ? ORBIT_PREDICTION_STATUS_INSIDE_BRAZIL
+        : ORBIT_PREDICTION_STATUS_VALID;
+
+    const bool entered_brazil = is_now_inside_brazil && !was_inside_brazil;
+    was_inside_brazil = is_now_inside_brazil;
+    publish_location_locked(latitude_degrees, longitude_degrees, status);
+    unlock_orbit();
+
+    if (entered_brazil) {
+        /* Intentionally no receiver or action is attached to this event. */
+        (void) rtems_event_send(
+            RTEMS_SELF,
+            ORBIT_PREDICTION_EVENT_ENTERED_BRAZIL);
+    }
+
+    return true;
 }
 
 extern "C" rtems_task orbit_prediction_task(rtems_task_argument argument)
 {
     (void) argument;
 
-    if (!is_tle_configured()) {
-        while (true) {
-            publish_location(0.0f, 0.0f, ORBIT_PREDICTION_STATUS_INVALID_TLE);
-            wait_for_next_prediction();
-        }
-    }
-
-    static predict_orbital_elements_t orbital_elements = {};
-    static predict_sgp4 sgp4 = {};
-    static predict_sdp4 sdp4 = {};
-    const predict_orbital_elements_t *const parsed_tle = predict_parse_tle(
-        &orbital_elements,
-        &sgp4,
-        &sdp4,
-        ORBIT_PREDICTION_TLE_LINE_1,
-        ORBIT_PREDICTION_TLE_LINE_2);
-
-    if (!parsed_tle) {
-        while (true) {
-            publish_location(0.0f, 0.0f, ORBIT_PREDICTION_STATUS_INVALID_TLE);
-            wait_for_next_prediction();
-        }
-    }
-
-    bool was_inside_brazil = false;
-
     while (true) {
-        uint64_t unix_time = 0U;
-        struct predict_position position = {};
-
-        if (!current_unix_time(&unix_time)) {
-            was_inside_brazil = false;
-            publish_location(0.0f, 0.0f, ORBIT_PREDICTION_STATUS_INVALID_TIME);
-        } else if (predict_orbit(
-                       parsed_tle,
-                       &position,
-                       julian_from_timestamp(unix_time)) != 0 ||
-                   position.decayed || !std::isfinite(position.latitude) ||
-                   !std::isfinite(position.longitude)) {
-            was_inside_brazil = false;
-            publish_location(0.0f, 0.0f, ORBIT_PREDICTION_STATUS_PROPAGATION_ERROR);
-        } else {
-            const float latitude_degrees = static_cast<float>(
-                position.latitude * RADIANS_TO_DEGREES);
-            const float longitude_degrees = static_cast<float>(
-                position.longitude * RADIANS_TO_DEGREES);
-            const bool is_now_inside_brazil =
-                is_inside_brazil(latitude_degrees, longitude_degrees);
-            const uint8_t status = is_now_inside_brazil
-                ? ORBIT_PREDICTION_STATUS_INSIDE_BRAZIL
-                : ORBIT_PREDICTION_STATUS_VALID;
-
-            publish_location(latitude_degrees, longitude_degrees, status);
-
-            if (is_now_inside_brazil && !was_inside_brazil) {
-                /* Intentionally no receiver or action is attached to this event. */
-                (void) rtems_event_send(
-                    RTEMS_SELF,
-                    ORBIT_PREDICTION_EVENT_ENTERED_BRAZIL);
-            }
-            was_inside_brazil = is_now_inside_brazil;
-        }
-
+        (void) orbit_prediction_step_once();
         wait_for_next_prediction();
     }
 }

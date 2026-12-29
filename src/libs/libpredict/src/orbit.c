@@ -18,15 +18,20 @@
 static bool predict_decayed( const predict_orbital_elements_t * orbital_elements,
                              predict_julian_date_t time )
 {
-    double satepoch;
-    satepoch = DayNum( 1, 0, orbital_elements->epoch_year ) +
-               orbital_elements->epoch_day;
+    double epoch = ( 1000.0 * orbital_elements->epoch_year ) +
+                   orbital_elements->epoch_day;
+    double satepoch = Julian_Date_of_Epoch( epoch );
 
     bool has_decayed = false;
-    if( satepoch +
-            ( ( 16.666666 - orbital_elements->mean_motion ) /
-              ( 10.0 * fabs( orbital_elements->derivative_mean_motion ) ) ) <
-        time )
+    double ndot_abs = fabs( orbital_elements->derivative_mean_motion );
+    if( orbital_elements->mean_motion >= 16.666666 )
+    {
+        has_decayed = true;
+    }
+    else if( ( ndot_abs > 0.0 ) &&
+             ( ( satepoch +
+                 ( ( 16.666666 - orbital_elements->mean_motion ) /
+                   ( 10.0 * ndot_abs ) ) ) < time ) )
     {
         has_decayed = true;
     }
