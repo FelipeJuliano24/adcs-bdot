@@ -26,8 +26,8 @@
 #include <cstring>
 
 #include "watchdogtask.h"
-#include "../../adcs/attitude_math.h"
-#include "../../adcs/mekf.h"
+#include <attitude_determination/attitude_math.h>
+#include <attitude_determination/mekf.h>
 #include "../../drivers/a3g4250d/a3g4250d.h"
 #include "../../drivers/hmc100x/hmc100x_mag.h"
 

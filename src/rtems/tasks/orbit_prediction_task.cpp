@@ -4,7 +4,7 @@
 #include <cstring>
 
 #include "watchdogtask.h"
-#include "../../adcs/igrf14.h"
+#include <attitude_determination/igrf14.h>
 
 extern "C" {
 #include <predict/predict.h>

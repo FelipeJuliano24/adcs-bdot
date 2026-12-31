@@ -4,7 +4,7 @@
 #include <cstring>
 
 #include "watchdogtask.h"
-#include "../../adcs/attitude_math.h"
+#include <attitude_determination/attitude_math.h>
 #include "../../drivers/utils/adcs.h"
 #include "../../drivers/telemetry/adcs_telemetry.h"
 #include "../../drivers/utils/HK_ADCS_STATUS.h"

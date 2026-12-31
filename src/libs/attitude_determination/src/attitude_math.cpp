@@ -20,7 +20,7 @@
  *
  */
 
-#include "attitude_math.h"
+#include <attitude_determination/attitude_math.h>
 
 #include <cmath>
 

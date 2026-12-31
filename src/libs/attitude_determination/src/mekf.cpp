@@ -20,12 +20,12 @@
  *
  */
 
-#include "mekf.h"
+#include <attitude_determination/mekf.h>
 
 #include <cmath>
 #include <cstring>
 
-#include "attitude_math.h"
+#include <attitude_determination/attitude_math.h>
 
 namespace {
 

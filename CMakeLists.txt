@@ -82,10 +82,9 @@ add_executable(app
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/sgp4.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/sun.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/unsorted.c
-# --- ADCS (Attitude Determination, IGRF-14, MEKF & Pointing Control) ---
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/adcs/attitude_math.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/adcs/igrf14.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/adcs/mekf.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/attitude_determination/src/attitude_math.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/attitude_determination/src/igrf14.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/attitude_determination/src/mekf.cpp
 # --- CSP (CubeSat Space Protocol v1 over CAN/CFP) ---
     ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_cfp.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_codec.cpp
@@ -104,6 +103,7 @@ add_executable(app
 
 target_include_directories(app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/attitude_determination/include
 )
 
 if(ORBIT_PREDICTION_TLE_LINE_1 AND ORBIT_PREDICTION_TLE_LINE_2)

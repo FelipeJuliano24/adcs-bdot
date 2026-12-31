@@ -20,7 +20,7 @@
  *
  */
 
-#include "igrf14.h"
+#include <attitude_determination/igrf14.h>
 
 #include <cmath>
 #include <cstdint>
