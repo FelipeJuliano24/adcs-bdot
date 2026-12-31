@@ -17411,7 +17411,7 @@
 	)
 	(wire
 		(pts
-			(xy 351.79 25.4) (xy 349.25 25.4)
+			(xy 240.03 152.4) (xy 237.49 152.4)
 		)
 		(stroke
 			(width 0)
@@ -17421,7 +17421,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 349.25 25.4 270)
+		(at 237.49 152.4 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -17430,7 +17430,7 @@
 		(fields_autoplaced yes)
 		(uuid "dd6a0ce1-68e2-5710-9eed-371d693ed450")
 		(property "Reference" "#PWR228"
-			(at 351.79 24.13 0)
+			(at 240.03 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17439,7 +17439,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 345.44 25.4 0)
+			(at 233.68 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17447,7 +17447,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 349.25 25.4 0)
+			(at 237.49 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17456,7 +17456,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 349.25 25.4 0)
+			(at 237.49 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17465,7 +17465,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 349.25 25.4 0)
+			(at 237.49 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
