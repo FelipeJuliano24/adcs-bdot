@@ -62,6 +62,7 @@
 #define ADCS_TM_BDOT         0x14
 #define ADCS_TM_SUN          0x17
 #define ADCS_TM_RW           0x18
+#define ADCS_TM_ATTITUDE     0x19
 
 // =========================
 // EVENTS - porta ADCS_CSP_PORT_EVENT
@@ -74,16 +75,23 @@
 #define ADCS_GYRO_STATUS_ERROR 0xff
 
 /* Values stored in byte 0 of an ADCS_TM_BDOT / ADCS_TM_CONTROL_MODE payload. */
-#define ADCS_BDOT_STATUS_NO_FIELD     0x00
-#define ADCS_BDOT_STATUS_ACTIVE       0x01
-#define ADCS_BDOT_STATUS_INITIALIZING 0x02
-#define ADCS_BDOT_STATUS_DETUMBLED    0x03
-#define ADCS_BDOT_STATUS_GYRO_ERROR   0x04
-#define ADCS_BDOT_STATUS_DISABLED     0x05
-#define ADCS_BDOT_STATUS_RW_ACTIVE    0x06
-#define ADCS_BDOT_STATUS_RW_DESAT     0x07
-#define ADCS_BDOT_STATUS_RW_MANUAL    0x08
-#define ADCS_BDOT_STATUS_RW_FAULT     0x09
+#define ADCS_BDOT_STATUS_NO_FIELD          0x00
+#define ADCS_BDOT_STATUS_ACTIVE            0x01
+#define ADCS_BDOT_STATUS_INITIALIZING      0x02
+#define ADCS_BDOT_STATUS_DETUMBLED         0x03
+#define ADCS_BDOT_STATUS_GYRO_ERROR        0x04
+#define ADCS_BDOT_STATUS_DISABLED          0x05
+#define ADCS_BDOT_STATUS_RW_ACTIVE         0x06
+#define ADCS_BDOT_STATUS_RW_DESAT          0x07
+#define ADCS_BDOT_STATUS_RW_MANUAL         0x08
+#define ADCS_BDOT_STATUS_RW_FAULT          0x09
+#define ADCS_BDOT_STATUS_POINTING_SLEW     0x0A
+#define ADCS_BDOT_STATUS_POINTING_LOCKED   0x0B
+#define ADCS_BDOT_STATUS_POINTING_DESAT    0x0C
+#define ADCS_BDOT_STATUS_POINTING_WAIT_ATT 0x0D
+
+/* ADCS_TM_QUATERNION: estimated attitude quaternion q_B2I [w, x, y, z] (float32 LE). */
+#define ADCS_TM_QUATERNION_PAYLOAD_SIZE 16U
 
 /* ADCS_TM_GYRO: status byte followed by X, Y and Z angular rates in dps. */
 #define ADCS_TM_GYRO_PAYLOAD_SIZE 13U
@@ -121,6 +129,19 @@
  *   [20]     RW board temperature (int8, deg C)
  */
 #define ADCS_TM_RW_PAYLOAD_SIZE 21U
+
+/*
+ * ADCS_TM_ATTITUDE payload (66 bytes, float32 LE):
+ *   [0]      attitude estimator status (ADCS_ATT_STATUS_*)
+ *   [1]      attitude flags (ADCS_ATT_FLAG_*)
+ *   [2..17]  q_est[0..3]         (estimated q_B2I [w, x, y, z])
+ *   [18..33] q_target[0..3]      (active pointing target q_T2I [w, x, y, z])
+ *   [34..45] gyro_bias_dps[0..2] (estimated gyro bias, deg/s)
+ *   [46..49] pointing_error_deg  (shortest-path angle error, deg)
+ *   [50..53] att_sigma_deg       (MEKF 1-sigma RMS uncertainty, deg)
+ *   [54..65] rw_torque_cmd_mnm[0..2] (commanded RW torque, mN*m)
+ */
+#define ADCS_TM_ATTITUDE_PAYLOAD_SIZE 66U
 
 /*
  * ADCS_TM_PARSER_ERROR payload:

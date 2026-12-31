@@ -6,7 +6,6 @@
 #include "watchdogtask.h"
 
 #include "../../csp/csp_packet.h"
-#include "../../drivers/sun_sensor/coarse_sun_sensor.h"
 #include "../../drivers/telemetry/adcs_telemetry.h"
 
 // --------------------------------------
@@ -32,7 +31,7 @@ extern "C" rtems_task housekeeping_task(rtems_task_argument arg)
     while (1) {
         watchdog_register_heartbeat(WDOG_TASK_HKEP);
 
-        /* 1 Hz sensor, B-dot, CSS & RW telemetry (staggered across 100 ms slots). */
+        /* 1 Hz sensor, quaternion, B-dot, CSS & RW telemetry (staggered across 100 ms slots). */
         if (tick % 10U == 0U) {
             if (check_telemetry(&pkt, false, ADCS_TM_GYRO) == 0)
                 send_pkt(&pkt);
@@ -43,8 +42,13 @@ extern "C" rtems_task housekeeping_task(rtems_task_argument arg)
                 send_pkt(&pkt);
         }
 
+        if (tick % 10U == 3U) {
+            if (check_telemetry(&pkt, false, ADCS_TM_QUATERNION) == 0)
+                send_pkt(&pkt);
+        }
+
         if (tick % 10U == 4U) {
-            (void) css_sample();
+            /* CSS is sampled at 10 Hz by attitude_determination_task; HK reads cache. */
             if (check_telemetry(&pkt, false, ADCS_TM_SUN) == 0)
                 send_pkt(&pkt);
         }
@@ -56,6 +60,12 @@ extern "C" rtems_task housekeeping_task(rtems_task_argument arg)
 
         if (tick % 10U == 7U) {
             if (check_telemetry(&pkt, false, ADCS_TM_RW) == 0)
+                send_pkt(&pkt);
+        }
+
+        /* 0.2 Hz (every 5 s) detailed attitude determination & pointing telemetry. */
+        if (tick % 50U == 8U) {
+            if (check_telemetry(&pkt, false, ADCS_TM_ATTITUDE) == 0)
                 send_pkt(&pkt);
         }
 

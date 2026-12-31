@@ -82,6 +82,10 @@ add_executable(app
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/sgp4.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/sun.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/unsorted.c
+# --- ADCS (Attitude Determination, IGRF-14, MEKF & Pointing Control) ---
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/adcs/attitude_math.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/adcs/igrf14.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/adcs/mekf.cpp
 # --- CSP (CubeSat Space Protocol v1 over CAN/CFP) ---
     ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_cfp.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_codec.cpp
@@ -90,6 +94,7 @@ add_executable(app
 # --- RTEMS ---
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/queues/queue.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/attitude_determination_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/bdot_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/housekeeping_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/orbit_prediction_task.cpp

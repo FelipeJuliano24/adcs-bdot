@@ -244,6 +244,47 @@ uint8_t execute_command(uint8_t command, const uint8_t *args, uint16_t length)
             drv8833_mtq_clear_faults();
             return ADCS_CMD_RESULT_OK;
 
+        case ADCS_CMD_SET_TARGET_QUAT:
+        {
+            if (length != ADCS_CMD_SET_TARGET_QUAT_ARGS_SIZE) {
+                return ADCS_CMD_RESULT_INVALID_LENGTH;
+            }
+            float q_target[4] = {1.0f, 0.0f, 0.0f, 0.0f};
+            for (uint8_t i = 0U; i < 4U; ++i) {
+                memcpy(&q_target[i], &args[i * sizeof(float)], sizeof(float));
+            }
+            return adcs_set_target_quaternion(q_target)
+                ? ADCS_CMD_RESULT_OK
+                : ADCS_CMD_RESULT_INVALID_ARGUMENT;
+        }
+
+        case ADCS_CMD_SET_POINTING_GAINS:
+        {
+            if (length != ADCS_CMD_SET_POINTING_GAINS_ARGS_SIZE) {
+                return ADCS_CMD_RESULT_INVALID_LENGTH;
+            }
+            float kp_nm = 0.0f;
+            float kd_nms = 0.0f;
+            memcpy(&kp_nm, &args[0], sizeof(kp_nm));
+            memcpy(&kd_nms, &args[4], sizeof(kd_nms));
+            return adcs_set_pointing_gains(kp_nm, kd_nms)
+                ? ADCS_CMD_RESULT_OK
+                : ADCS_CMD_RESULT_INVALID_ARGUMENT;
+        }
+
+        case ADCS_CMD_SET_AUTO_POINTING:
+        {
+            if (length != ADCS_CMD_SET_AUTO_POINTING_ARGS_SIZE) {
+                return ADCS_CMD_RESULT_INVALID_LENGTH;
+            }
+            if (args[0] > 1U) {
+                return ADCS_CMD_RESULT_INVALID_ARGUMENT;
+            }
+            return adcs_set_post_detumble_config(args[0] != 0U, args[1])
+                ? ADCS_CMD_RESULT_OK
+                : ADCS_CMD_RESULT_INVALID_ARGUMENT;
+        }
+
         default:
             return ADCS_CMD_RESULT_UNKNOWN_COMMAND;
     }

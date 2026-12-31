@@ -59,7 +59,7 @@
 #define ADCS_MSG_ID_NACK        0xFFU
 
 /* -------- Telecommands (port ADCS_CSP_PORT_CMD) -------- */
-#define ADCS_CMD_SET_MODE           0x01U  /* [mode u8]: 0=SAFE, 1=DETUMBLE, 2=RW_CTRL, 3=RW_TEST. */
+#define ADCS_CMD_SET_MODE           0x01U  /* [mode u8]: 0=SAFE..3=RW_TEST, 4=INERTIAL, 5=NADIR, 6=SUN. */
 #define ADCS_CMD_SET_BDOT_GAIN      0x02U  /* [gain float32, native IEEE-754 LE]. */
 #define ADCS_CMD_SET_BDOT_ENABLED   0x03U  /* [0 | 1]: 0=SAFE, 1=DETUMBLE. */
 #define ADCS_CMD_SET_TIME           0x04U  /* [unix_utc_s u32 BE] (>= 2020-01-01). */
@@ -67,13 +67,19 @@
 #define ADCS_CMD_SET_RW_CMD         0x06U  /* [rw_mode u8 (0..2)][cmd0..2 float32 LE] = 13B. */
 #define ADCS_CMD_SET_EHS            0x07U  /* [enable u8 (0|1)][boot u8 (0|1)] = 2B. */
 #define ADCS_CMD_CLEAR_MTQ_FAULTS   0x08U  /* [] = 0B: clears latched DRV8833 SW/HW faults. */
+#define ADCS_CMD_SET_TARGET_QUAT    0x09U  /* [qw, qx, qy, qz float32 LE] = 16B: inertial target q_B2I. */
+#define ADCS_CMD_SET_POINTING_GAINS 0x0AU  /* [kp_nm float32 LE][kd_nms float32 LE] = 8B. */
+#define ADCS_CMD_SET_AUTO_POINTING  0x0BU  /* [enable u8 (0|1)][target_mode u8 (2|4|5|6)] = 2B. */
 
-#define ADCS_CMD_SET_TIME_ARGS_SIZE        4U
-#define ADCS_CMD_SET_TLE_LINE_SIZE         69U
-#define ADCS_CMD_SET_TLE_ARGS_SIZE         (2U * ADCS_CMD_SET_TLE_LINE_SIZE)
-#define ADCS_CMD_SET_RW_CMD_ARGS_SIZE      13U
-#define ADCS_CMD_SET_EHS_ARGS_SIZE         2U
-#define ADCS_CMD_CLEAR_MTQ_FAULTS_ARGS_SIZE 0U
+#define ADCS_CMD_SET_TIME_ARGS_SIZE           4U
+#define ADCS_CMD_SET_TLE_LINE_SIZE            69U
+#define ADCS_CMD_SET_TLE_ARGS_SIZE            (2U * ADCS_CMD_SET_TLE_LINE_SIZE)
+#define ADCS_CMD_SET_RW_CMD_ARGS_SIZE         13U
+#define ADCS_CMD_SET_EHS_ARGS_SIZE            2U
+#define ADCS_CMD_CLEAR_MTQ_FAULTS_ARGS_SIZE   0U
+#define ADCS_CMD_SET_TARGET_QUAT_ARGS_SIZE    16U
+#define ADCS_CMD_SET_POINTING_GAINS_ARGS_SIZE 8U
+#define ADCS_CMD_SET_AUTO_POINTING_ARGS_SIZE  2U
 
 /* Command reply payload: [command ID][result]. */
 #define ADCS_CMD_RESULT_OK                0x00U

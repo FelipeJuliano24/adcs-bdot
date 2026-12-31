@@ -17,7 +17,7 @@
 /* ========================================================= */
 /* 3. Limites de Recursos do Sistema Operacional             */
 /* ========================================================= */
-#define CONFIGURE_MAXIMUM_TASKS 6        /* Init + B-dot/RW + orbit + housekeeping + TM/TC CAN + watchdog */
+#define CONFIGURE_MAXIMUM_TASKS 7        /* Init + B-dot/Pointing + ADET + orbit + HK + TM/TC CAN + watchdog */
 #define CONFIGURE_MAXIMUM_SEMAPHORES 12  /* SPI3/4/5 + I2C1/3 + ADC1 + ORBL + BSP/newlib headroom */
 #define CONFIGURE_MAXIMUM_TIMERS 2
 
@@ -31,8 +31,8 @@
 /* ========================================================= */
 /* 4. Configuração de Memória                                */
 /* ========================================================= */
-/* Extra stacks: bdot (+1), orbit (+2), hk (+1), tm_tc (+1), headroom (+1). */
-#define CONFIGURE_EXTRA_TASK_STACKS (6 * RTEMS_MINIMUM_STACK_SIZE)
+/* Extra stacks: bdot (+1), adet (+2), orbit (+2), hk (+1), tm_tc (+1), headroom (+1). */
+#define CONFIGURE_EXTRA_TASK_STACKS (8 * RTEMS_MINIMUM_STACK_SIZE)
 
 /* ========================================================= */
 /* 5. Tarefa de Inicialização                                */

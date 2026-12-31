@@ -24,6 +24,7 @@
 /* Declarações de Tarefas                                    */
 /* ========================================================= */
 
+#include "tasks/attitude_determination_task.h"
 #include "tasks/bdot_task.h"
 #include "tasks/housekeeping_task.h"
 #include "tasks/orbit_prediction_task.h"
@@ -39,11 +40,13 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
     (void) argument;
 
     rtems_id bdot_task_id;
+    rtems_id attitude_task_id;
     rtems_id housekeeping_task_id;
     rtems_id orbit_prediction_task_id;
     rtems_id tm_tc_task_id;
     rtems_id watchdog_task_id;
     rtems_name bdot_task_name = rtems_build_name('B', 'D', 'O', 'T');
+    rtems_name attitude_task_name = rtems_build_name('A', 'D', 'E', 'T');
     rtems_name housekeeping_task_name = rtems_build_name('H', 'K', 'E', 'P');
     rtems_name orbit_prediction_task_name = rtems_build_name('O', 'R', 'B', 'T');
     rtems_name tm_tc_task_name = rtems_build_name('T', 'M', 'T', 'C');
@@ -97,7 +100,26 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
         ADCS_LOG("Info: Placa de Rodas de Reacao (I2C1 0x42) ausente; operacao degradada.\n");
     }
 
-    /* 7. Criação da tarefa do loop de controle 10 Hz (B-dot / Rodas de Reação). */
+    /* 7a. Criação da tarefa de determinação de atitude 10 Hz (TRIAD + MEKF). */
+    status = rtems_task_create(
+        attitude_task_name,
+        11,                                 /* Logo abaixo do loop de controle (10) */
+        RTEMS_MINIMUM_STACK_SIZE * 3,       /* Margem p/ covariância 6x6 MEKF */
+        RTEMS_DEFAULT_MODES,
+        RTEMS_DEFAULT_ATTRIBUTES,
+        &attitude_task_id
+    );
+
+    if (status == RTEMS_SUCCESSFUL) {
+        attitude_determination_set_task_id(attitude_task_id);
+        status = rtems_task_start(attitude_task_id, attitude_determination_task, 0);
+    }
+    if (status != RTEMS_SUCCESSFUL) {
+        ADCS_LOG("Erro: Falha ao iniciar a tarefa de determinacao de atitude (%s)\n",
+                 rtems_status_text(status));
+    }
+
+    /* 7b. Criação da tarefa do loop de controle 10 Hz (B-dot / Apontamento RW). */
     status = rtems_task_create(
         bdot_task_name,
         10,                                 /* Prioridade (1 = mais alta) */

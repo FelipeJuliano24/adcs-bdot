@@ -5,6 +5,10 @@
 #include <stdint.h>
 #include <rtems.h>
 
+#include "attitude_determination_task.h"
+#include "orbit_prediction_task.h"
+#include "../../drivers/reaction_wheels/rw_i2c.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -79,7 +83,49 @@ typedef struct {
     float gain_am2_s_per_tesla;
 } bdot_telemetry_snapshot_t;
 
+typedef struct {
+    uint8_t mode;
+    uint8_t status;
+    float q_target[4];
+    float pointing_error_deg;
+    float rw_torque_cmd_mnm[3];
+} adcs_pointing_snapshot_t;
+
+typedef struct {
+    uint8_t status;
+    uint8_t active_mode;
+    uint8_t rw_cmd_mode;
+    float rw_cmd_target[3];
+    float magnetic_dipole_am2[3];
+    float magnetic_field_rate_tesla_per_second[3];
+    float q_target[4];
+    float pointing_error_deg;
+} adcs_control_step_output_t;
+
 void bdot_get_telemetry_snapshot(bdot_telemetry_snapshot_t *out);
+void adcs_get_pointing_snapshot(adcs_pointing_snapshot_t *out);
+
+/*
+ * Resets internal B-dot derivative history, detumble dwell counters, and
+ * desaturation hysteresis (used at task startup and in host tests).
+ */
+void adcs_control_reset(void);
+
+/*
+ * Pure 10 Hz control-law & mode-transition step used directly by bdot_task
+ * and by host 6-DOF closed-loop tests.
+ */
+void adcs_control_step_once(
+    bool gyro_is_valid,
+    const float gyro_dps[3],
+    bool field_is_valid,
+    const float b_tesla[3],
+    bool rw_online,
+    bool rw_faulted,
+    const rw_telemetry_t *rw_tm,
+    const attitude_estimate_t *att_est,
+    const orbit_reference_t *orbit_ref,
+    adcs_control_step_output_t *out);
 
 #ifdef __cplusplus
 }

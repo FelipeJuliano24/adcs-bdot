@@ -17,6 +17,7 @@
 #include "../sun_sensor/coarse_sun_sensor.h"
 #include "../reaction_wheels/rw_i2c.h"
 #include "../../rtems/queues/queues.h"
+#include "../../rtems/tasks/attitude_determination_task.h"
 #include "../../rtems/tasks/bdot_task.h"
 #include "../../rtems/tasks/orbit_prediction_task.h"
 #include "../../rtems/tasks/watchdogtask.h"
@@ -352,9 +353,18 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
         switch (id) {
 
             case ADCS_TM_QUATERNION:
-                /* Attitude estimator not available yet: zero-filled. */
-                (void) initialise_tm(pkt, ADCS_TM_QUATERNION, 16U);
+            {
+                attitude_estimate_t est = {};
+                uint8_t *payload = initialise_tm(
+                    pkt,
+                    ADCS_TM_QUATERNION,
+                    ADCS_TM_QUATERNION_PAYLOAD_SIZE);
+                (void) attitude_determination_get_estimate(&est);
+                for (uint8_t i = 0U; i < 4U; ++i) {
+                    put_float(&payload[i * sizeof(float)], est.q_b2i[i]);
+                }
                 break;
+            }
 
             case ADCS_TM_GYRO:
             {
@@ -435,6 +445,32 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
                     put_i16_le(&payload[14U + axis * 2U], rw.curr_mA[axis]);
                 }
                 payload[20] = static_cast<uint8_t>(rw.temp_c);
+                break;
+            }
+
+            case ADCS_TM_ATTITUDE:
+            {
+                attitude_estimate_t est = {};
+                adcs_pointing_snapshot_t pt = {};
+                (void) attitude_determination_get_estimate(&est);
+                adcs_get_pointing_snapshot(&pt);
+
+                uint8_t *payload = initialise_tm(
+                    pkt,
+                    ADCS_TM_ATTITUDE,
+                    ADCS_TM_ATTITUDE_PAYLOAD_SIZE);
+                payload[0] = est.status;
+                payload[1] = est.flags;
+                for (uint8_t i = 0U; i < 4U; ++i) {
+                    put_float(&payload[2U + i * sizeof(float)], est.q_b2i[i]);
+                    put_float(&payload[18U + i * sizeof(float)], pt.q_target[i]);
+                }
+                for (uint8_t axis = 0U; axis < 3U; ++axis) {
+                    put_float(&payload[34U + axis * sizeof(float)], est.gyro_bias_dps[axis]);
+                    put_float(&payload[54U + axis * sizeof(float)], pt.rw_torque_cmd_mnm[axis]);
+                }
+                put_float(&payload[46U], pt.pointing_error_deg);
+                put_float(&payload[50U], est.att_sigma_deg);
                 break;
             }
 
