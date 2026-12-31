@@ -15,104 +15,101 @@ jobs:
       - name: Run Official KiCad 9.0 ERC, PDF Export & DRC (with Zone Refill)
         run: |
           set +e
-          docker pull kicad/kicad:9.0
-          KICAD_VER=$(docker run --rm kicad/kicad:9.0 kicad-cli --version)
-          echo "KiCad CLI version: $KICAD_VER"
+          mkdir -p out_kicad && chmod 777 out_kicad
 
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$PWD:/work" -w /work kicad/kicad:9.0 \
+          KICAD_VER=$(docker run --rm kicad/kicad:9.0 kicad-cli --version 2>&1)
+          echo "::notice title=KICAD_VER::${KICAD_VER//$'\n'/ }"
+
+          ERC_OUT=$(docker run --rm -v "$PWD:/work" -w /work kicad/kicad:9.0 \
             kicad-cli sch erc \
               --severity-all --units mm --format json \
-              --output /work/erc-report.json \
-              /work/adcs_board/adcs_board.kicad_sch
+              --output /work/out_kicad/erc-report.json \
+              /work/adcs_board/adcs_board.kicad_sch 2>&1)
           ERC_RC=$?
+          echo "::notice title=ERC_RUN::rc=$ERC_RC out=${ERC_OUT//$'\n'/ | }"
 
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$PWD:/work" -w /work kicad/kicad:9.0 \
+          PDF_OUT=$(docker run --rm -v "$PWD:/work" -w /work kicad/kicad:9.0 \
             kicad-cli sch export pdf \
-              --output /work/adcs_board_schematic.pdf \
-              /work/adcs_board/adcs_board.kicad_sch
+              --output /work/out_kicad/adcs_board_schematic.pdf \
+              /work/adcs_board/adcs_board.kicad_sch 2>&1)
+          PDF_RC=$?
+          echo "::notice title=PDF_RUN::rc=$PDF_RC out=${PDF_OUT//$'\n'/ | }"
 
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$PWD:/work" -w /work kicad/kicad:9.0 \
+          DRC_OUT=$(docker run --rm -v "$PWD:/work" -w /work kicad/kicad:9.0 \
             kicad-cli pcb drc \
               --severity-all --units mm --refill-zones --format json \
-              --output /work/drc-report.json \
-              /work/adcs_board/adcs_board.kicad_pcb
+              --output /work/out_kicad/drc-report.json \
+              /work/adcs_board/adcs_board.kicad_pcb 2>&1)
           DRC_RC=$?
+          echo "::notice title=DRC_RUN::rc=$DRC_RC out=${DRC_OUT//$'\n'/ | }"
 
-          python3 - "$KICAD_VER" "$ERC_RC" "$DRC_RC" <<'PY'
-          import json, os, sys
+          python3 - "$KICAD_VER" <<'PY'
+          import json, os, pathlib, sys
           from collections import Counter
 
-          kver, erc_rc, drc_rc = sys.argv[1], sys.argv[2], sys.argv[3]
+          kver = sys.argv[1].strip()
+          out_dir = pathlib.Path("out_kicad")
 
           def emit(level, title, msg):
-              safe = msg.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              safe = msg.replace("%", "%25").replace("\r", "").replace("\n", " | ")[:1800]
               print(f"::{level} title={title}::{safe}")
 
-          summary_lines = [f"# Official KiCad {kver} ERC & DRC Report", ""]
+          summary = [f"# Official KiCad {kver} ERC & DRC Report", ""]
 
-          # Parse ERC
-          erc = json.load(open("erc-report.json"))
-          erc_errs, erc_warns = [], []
-          for sh in erc.get("sheets", []):
-              sp = sh.get("path", "/")
-              for v in sh.get("violations", []):
-                  sev = v.get("severity", "")
-                  items = " | ".join(it.get("description", "") for it in v.get("items", []))
-                  line = f"{sp} | {v.get('type')}: {v.get('description')} [{items}]"
-                  (erc_errs if sev == "error" else erc_warns).append((v.get("type", ""), line))
+          erc_p = out_dir / "erc-report.json"
+          if erc_p.exists():
+              erc = json.loads(erc_p.read_text())
+              errs, warns = [], []
+              for sh in erc.get("sheets", []):
+                  sp = sh.get("path", "/")
+                  for v in sh.get("violations", []):
+                      sev = v.get("severity", "")
+                      items = " ; ".join(it.get("description", "") for it in v.get("items", []))
+                      ln = f"{sp} | {v.get('type')}: {v.get('description')} [{items}]"
+                      (errs if sev == "error" else warns).append((v.get("type", ""), ln))
+              ec = Counter(t for t, _ in errs)
+              wc = Counter(t for t, _ in warns)
+              emit("notice", "ERC_SUMMARY", f"errors={len(errs)} {dict(ec)} | warnings={len(warns)} {dict(wc)}")
+              summary.append(f"## Schematic ERC: {len(errs)} errors, {len(warns)} warnings")
+              for i, (_, ln) in enumerate(errs[:15]):
+                  emit("warning", f"ERC_ERR_{i+1}", ln)
+                  summary.append(f"- **ERROR:** `{ln}`")
+              if warns:
+                  sample_w = " || ".join(ln for _, ln in warns[:8])
+                  emit("notice", "ERC_WARN_SAMPLES", sample_w)
+          else:
+              emit("error", "ERC_MISSING", "erc-report.json not created")
 
-          err_types = Counter(t for t, _ in erc_errs)
-          warn_types = Counter(t for t, _ in erc_warns)
-          erc_hdr = f"KiCad {kver} ERC: {len(erc_errs)} errors ({dict(err_types)}), {len(erc_warns)} warnings ({dict(warn_types)})"
-          print(erc_hdr)
-          emit("notice", "ERC_SUMMARY", erc_hdr)
-          summary_lines.append(f"## Schematic ERC ({len(erc_errs)} errors, {len(erc_warns)} warnings)")
-          for idx, (_, ln) in enumerate(erc_errs[:25]):
-              print("  ERC ERR:", ln)
-              emit("error", f"ERC_ERR_{idx+1}", ln)
-              summary_lines.append(f"- **ERROR:** `{ln}`")
-          for idx, (_, ln) in enumerate(erc_warns[:10]):
-              print("  ERC WARN:", ln)
-              emit("warning", f"ERC_WARN_{idx+1}", ln)
-              summary_lines.append(f"- WARN: `{ln}`")
-
-          # Parse DRC
-          drc = json.load(open("drc-report.json"))
-          viols = drc.get("violations", [])
-          unconn = drc.get("unconnected_items", [])
-          drc_errs = [v for v in viols if v.get("severity") == "error"]
-          drc_warns = [v for v in viols if v.get("severity") != "error"]
-          d_err_types = Counter(v.get("type", "") for v in drc_errs)
-          d_warn_types = Counter(v.get("type", "") for v in drc_warns)
-          drc_hdr = f"KiCad {kver} DRC (zones refilled): {len(drc_errs)} errors ({dict(d_err_types)}), {len(unconn)} unconnected, {len(drc_warns)} warnings ({dict(d_warn_types)})"
-          print(drc_hdr)
-          emit("notice", "DRC_SUMMARY", drc_hdr)
-          summary_lines.append("")
-          summary_lines.append(f"## PCB DRC ({len(drc_errs)} errors, {len(unconn)} unconnected, {len(drc_warns)} warnings)")
-          for idx, v in enumerate(drc_errs[:25]):
-              items = " | ".join(it.get("description", "") for it in v.get("items", []))
-              ln = f"{v.get('type')}: {v.get('description')} [{items}]"
-              print("  DRC ERR:", ln)
-              emit("error", f"DRC_ERR_{idx+1}", ln)
-              summary_lines.append(f"- **ERROR:** `{ln}`")
-          for idx, u in enumerate(unconn[:15]):
-              items = " | ".join(it.get("description", "") for it in u.get("items", []))
-              ln = f"unconnected: {u.get('description')} [{items}]"
-              print("  DRC UNCN:", ln)
-              emit("error", f"DRC_UNCN_{idx+1}", ln)
-              summary_lines.append(f"- **UNCONNECTED:** `{ln}`")
-          for idx, v in enumerate(drc_warns[:10]):
-              items = " | ".join(it.get("description", "") for it in v.get("items", []))
-              ln = f"{v.get('type')}: {v.get('description')} [{items}]"
-              print("  DRC WARN:", ln)
-              emit("warning", f"DRC_WARN_{idx+1}", ln)
-              summary_lines.append(f"- WARN: `{ln}`")
+          drc_p = out_dir / "drc-report.json"
+          if drc_p.exists():
+              drc = json.loads(drc_p.read_text())
+              viols = drc.get("violations", [])
+              unconn = drc.get("unconnected_items", [])
+              errs = [v for v in viols if v.get("severity") == "error"]
+              warns = [v for v in viols if v.get("severity") != "error"]
+              ec = Counter(v.get("type", "") for v in errs)
+              wc = Counter(v.get("type", "") for v in warns)
+              emit("notice", "DRC_SUMMARY", f"errors={len(errs)} {dict(ec)} | unconnected={len(unconn)} | warnings={len(warns)} {dict(wc)}")
+              summary.append("")
+              summary.append(f"## PCB DRC (zones refilled): {len(errs)} errors, {len(unconn)} unconnected, {len(warns)} warnings")
+              for i, v in enumerate(errs[:15]):
+                  items = " ; ".join(it.get("description", "") for it in v.get("items", []))
+                  ln = f"{v.get('type')}: {v.get('description')} [{items}]"
+                  emit("warning", f"DRC_ERR_{i+1}", ln)
+                  summary.append(f"- **ERROR:** `{ln}`")
+              for i, u in enumerate(unconn[:10]):
+                  items = " ; ".join(it.get("description", "") for it in u.get("items", []))
+                  ln = f"unconnected: {u.get('description')} [{items}]"
+                  emit("warning", f"DRC_UNCN_{i+1}", ln)
+                  summary.append(f"- **UNCONNECTED:** `{ln}`")
+              if warns:
+                  sample_dw = " || ".join(f"{v.get('type')}: {v.get('description')}" for v in warns[:8])
+                  emit("notice", "DRC_WARN_SAMPLES", sample_dw)
+          else:
+              emit("error", "DRC_MISSING", "drc-report.json not created")
 
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-              f.write("\n".join(summary_lines) + "\n")
+              f.write("\n".join(summary) + "\n")
           PY
 
       - name: Upload ERC/DRC Reports & Schematic PDF
@@ -120,7 +117,4 @@ jobs:
         if: always()
         with:
           name: kicad9-erc-drc-reports
-          path: |
-            erc-report.json
-            drc-report.json
-            adcs_board_schematic.pdf
+          path: out_kicad/
