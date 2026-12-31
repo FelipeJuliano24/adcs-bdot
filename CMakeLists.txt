@@ -10,7 +10,7 @@ if(NOT CMAKE_TOOLCHAIN_FILE)
         CACHE FILEPATH "CMake toolchain file")
 endif()
 
-project(adcs C CXX ASM)
+project(aocs C CXX ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
