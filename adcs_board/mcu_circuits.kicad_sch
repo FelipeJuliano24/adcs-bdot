@@ -3,13 +3,14 @@
 	(generator "eeschema")
 	(generator_version "9.0")
 	(uuid "222be432-0860-4081-a7fc-26d1e8f001e1")
-	(paper "A4")
+	(paper "A3")
 	(title_block
-		(title "Atitude determination and control system")
-		(date "2025-03-14")
-		(rev "1.0")
-		(company "SpaceLab - Federal University of Santa catarina")
+		(title "ADCS Rev. 2 - Power, CAN, Gyro, RW & External Interfaces")
+		(date "2026-12-31")
+		(rev "2.0")
+		(company "SpaceLab - Federal University of Santa Catarina")
 		(comment 1 "Eng. Felipe Juliano - felipecostajuliano@live.com")
+		(comment 2 "U18 AMS1117 | U1 MCP2515 (8 MHz) | U19 A3G4250D | J9 RW | J10 Debug")
 	)
 	(lib_symbols
 		(symbol "885012206071_1"
@@ -6658,7 +6659,7 @@
 		(embedded_fonts no)
 	)
 	)
-	(text "CRISTAL OSCILATOR"
+	(text "8 MHz ACTIVE OSCILLATOR (HSE BYPASS)"
 		(exclude_from_sim no)
 		(at 15.24 109.22 0)
 		(effects
@@ -6670,7 +6671,7 @@
 		)
 		(uuid "098af4ff-bc74-4865-80af-2a2f9f5c3b79")
 	)
-	(text "uSDCARD\n"
+	(text "microSD CARD SLOT (J1, SPI1 - RESERVED)"
 		(exclude_from_sim no)
 		(at 212.598 111.506 0)
 		(effects
@@ -6682,7 +6683,7 @@
 		)
 		(uuid "28a7aa03-7f57-4799-b4e4-bf8cdca12fb8")
 	)
-	(text "GYROSCOPE\n"
+	(text "3-AXIS GYROSCOPE (U19 A3G4250D, I2C3)"
 		(exclude_from_sim no)
 		(at 213.106 14.986 0)
 		(effects
@@ -6694,7 +6695,7 @@
 		)
 		(uuid "2d52407a-d347-42de-8ba1-9c6dd4daacab")
 	)
-	(text "POWER FLAGS\n"
+	(text "POWER FLAGS (ERC)"
 		(exclude_from_sim no)
 		(at 103.886 107.696 0)
 		(effects
@@ -6705,7 +6706,7 @@
 		)
 		(uuid "2f98e46e-7c0d-4242-9956-8e56b8e4a4d0")
 	)
-	(text "CAN TRANSCEIVER\n"
+	(text "CAN CONTROLLER (U1, 8 MHz) & TRANSCEIVER (U22)"
 		(exclude_from_sim no)
 		(at 82.804 16.256 0)
 		(effects
@@ -6716,7 +6717,7 @@
 		)
 		(uuid "356137e2-de61-4ca6-9cea-969430587ed5")
 	)
-	(text "POWER SUPPLY\n"
+	(text "POWER SUPPLY (+5V -> +3V3 LDO)"
 		(exclude_from_sim no)
 		(at 15.494 17.78 0)
 		(effects
@@ -6728,7 +6729,7 @@
 		)
 		(uuid "7ff2ab7a-4d61-4040-8c30-9e80bc529d40")
 	)
-	(text "HAL CURRENT SENSING"
+	(text "+5V BUS HALL CURRENT SENSOR (U20)"
 		(exclude_from_sim no)
 		(at 179.07 59.69 0)
 		(effects
@@ -6739,7 +6740,7 @@
 		)
 		(uuid "804381db-81c1-4132-b7f0-ed9e35d8aac3")
 	)
-	(text "DECOPOULING CAPACITORS"
+	(text "DECOUPLING CAPACITORS (+3V3)"
 		(exclude_from_sim no)
 		(at 149.86 112.268 0)
 		(effects
@@ -6750,7 +6751,7 @@
 		)
 		(uuid "b887d44b-c4df-49dd-a297-13d379468f3c")
 	)
-	(text "+3.3VA\n"
+	(text "+3.3VA ANALOG FILTER (FB2)"
 		(exclude_from_sim no)
 		(at 130.81 152.4 0)
 		(effects
@@ -6761,7 +6762,7 @@
 		)
 		(uuid "be258888-66b9-4df8-bbdc-2cb7bbb75ad0")
 	)
-	(text "EXTERNAL CONECTIONS"
+	(text "EXTERNAL CONNECTORS & MOUNTING HOLES"
 		(exclude_from_sim no)
 		(at 16.51 144.78 0)
 		(effects
@@ -6773,7 +6774,7 @@
 		)
 		(uuid "ce921ddb-52d1-48d5-97c2-9276a57e9cb6")
 	)
-	(text "EHS "
+	(text "EHS INTERFACE (J6)"
 		(exclude_from_sim no)
 		(at 18.034 64.516 0)
 		(effects
@@ -9562,7 +9563,7 @@
 		(uuid "0bfd3cd0-7e54-419b-99aa-60bd210c3a93")
 	)
 	(hierarchical_label "SS_AIN0"
-		(shape input)
+		(shape output)
 		(at 24.13 186.69 270)
 		(effects
 			(font
@@ -9573,7 +9574,7 @@
 		(uuid "0da395c3-145f-491f-aa39-54bfac55eb31")
 	)
 	(hierarchical_label "GYRO_DRDY"
-		(shape input)
+		(shape output)
 		(at 186.69 40.64 180)
 		(effects
 			(font
@@ -9584,7 +9585,7 @@
 		(uuid "12b20e09-2a30-42b8-8224-a044566fb9a5")
 	)
 	(hierarchical_label "can_int"
-		(shape input)
+		(shape output)
 		(at 148.59 52.07 0)
 		(effects
 			(font
@@ -9617,7 +9618,7 @@
 		(uuid "3fddaf96-9ce8-4bbd-9e58-f33fe46a6ae4")
 	)
 	(hierarchical_label "GYRO_I2C_SDL"
-		(shape input)
+		(shape bidirectional)
 		(at 175.26 30.48 180)
 		(effects
 			(font
@@ -9639,7 +9640,7 @@
 		(uuid "61d87794-667a-42e2-b866-2d9a769313c9")
 	)
 	(hierarchical_label "SWDCLK"
-		(shape input)
+		(shape output)
 		(at 83.82 173.99 270)
 		(effects
 			(font
@@ -9672,7 +9673,7 @@
 		(uuid "70e87813-3bf2-4ff5-97c9-094b479b5ebb")
 	)
 	(hierarchical_label "can_miso"
-		(shape input)
+		(shape output)
 		(at 148.59 41.91 0)
 		(effects
 			(font
@@ -9694,7 +9695,7 @@
 		(uuid "7b499838-4926-40a5-9081-e6ac1d4f8898")
 	)
 	(hierarchical_label "HSE_IN"
-		(shape input)
+		(shape output)
 		(at 68.58 124.46 0)
 		(effects
 			(font
@@ -9749,7 +9750,7 @@
 		(uuid "9e9ea9fa-3501-4cad-8779-2adcb357e58d")
 	)
 	(hierarchical_label "GYRO_I2C_SDA"
-		(shape input)
+		(shape bidirectional)
 		(at 176.53 33.02 180)
 		(effects
 			(font
@@ -9771,7 +9772,7 @@
 		(uuid "aac78cf6-cfc5-4cf2-bc6b-98ca59e29e57")
 	)
 	(hierarchical_label "SS_AIN1"
-		(shape input)
+		(shape output)
 		(at 26.67 186.69 270)
 		(effects
 			(font
@@ -9793,7 +9794,7 @@
 		(uuid "b47d73b1-300c-491b-a3a7-504d79670051")
 	)
 	(hierarchical_label "SWDIO"
-		(shape input)
+		(shape bidirectional)
 		(at 81.28 173.99 270)
 		(effects
 			(font
@@ -9815,7 +9816,7 @@
 		(uuid "c064a983-6461-4c36-b055-bf0af87beff9")
 	)
 	(hierarchical_label "currentin"
-		(shape input)
+		(shape output)
 		(at 241.3 78.74 0)
 		(effects
 			(font
@@ -9837,7 +9838,7 @@
 		(uuid "c7b40654-56a8-45fb-b9e7-1291a822486f")
 	)
 	(hierarchical_label "SD_SPI_MISO"
-		(shape input)
+		(shape output)
 		(at 213.36 144.78 180)
 		(effects
 			(font
@@ -9859,7 +9860,7 @@
 		(uuid "dda9acc1-a756-4296-9a19-06610b390e0f")
 	)
 	(hierarchical_label "GYRO_INT"
-		(shape input)
+		(shape output)
 		(at 186.69 43.18 180)
 		(effects
 			(font
@@ -17410,7 +17411,7 @@
 	)
 	(wire
 		(pts
-			(xy 240.03 152.4) (xy 237.49 152.4)
+			(xy 351.79 25.4) (xy 349.25 25.4)
 		)
 		(stroke
 			(width 0)
@@ -17420,7 +17421,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 237.49 152.4 270)
+		(at 349.25 25.4 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -17429,7 +17430,7 @@
 		(fields_autoplaced yes)
 		(uuid "dd6a0ce1-68e2-5710-9eed-371d693ed450")
 		(property "Reference" "#PWR228"
-			(at 240.03 151.13 0)
+			(at 351.79 24.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17438,7 +17439,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 233.68 152.4 0)
+			(at 345.44 25.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17446,7 +17447,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 237.49 152.4 0)
+			(at 349.25 25.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17455,7 +17456,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 237.49 152.4 0)
+			(at 349.25 25.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17464,7 +17465,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 237.49 152.4 0)
+			(at 349.25 25.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17714,7 +17715,7 @@
 	)
 	(text "REACTION WHEELS (I2C1)"
 		(exclude_from_sim no)
-		(at 186.69 152.4 0)
+		(at 298.45 25.4 0)
 		(effects
 			(font
 				(size 1.8 1.8)
@@ -17726,7 +17727,7 @@
 	)
 	(symbol
 		(lib_id "adcs_board:2053380006")
-		(at 203.2 165.1 90)
+		(at 314.96 38.1 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -17734,7 +17735,7 @@
 		(dnp no)
 		(uuid "a0d995bd-2364-5e11-9949-f4a47e4d1bf7")
 		(property "Reference" "J9"
-			(at 201.676 159.766 90)
+			(at 313.436 32.766 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17743,7 +17744,7 @@
 			)
 		)
 		(property "Value" "2053380006"
-			(at 207.01 163.322 90)
+			(at 318.77 36.322 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17752,7 +17753,7 @@
 			)
 		)
 		(property "Footprint" "adcs_board:MOLEX_2053380006"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17762,7 +17763,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17771,7 +17772,7 @@
 			)
 		)
 		(property "Description" "Reaction Wheels I2C1 + RW_EN + RW_FAULT"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17780,7 +17781,7 @@
 			)
 		)
 		(property "MF" "Molex"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17790,7 +17791,7 @@
 			)
 		)
 		(property "MAXIMUM_PACKAGE_HEIGHT" "2.6 mm"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17800,7 +17801,7 @@
 			)
 		)
 		(property "Package" "None"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17810,7 +17811,7 @@
 			)
 		)
 		(property "Price" "None"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17820,7 +17821,7 @@
 			)
 		)
 		(property "Check_prices" "https://www.snapeda.com/parts/2053380006/Molex/view-part/?ref=eda"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17830,7 +17831,7 @@
 			)
 		)
 		(property "STANDARD" "Manufacturer Recommendations"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17840,7 +17841,7 @@
 			)
 		)
 		(property "PARTREV" "B"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17850,7 +17851,7 @@
 			)
 		)
 		(property "SnapEDA_Link" "https://www.snapeda.com/parts/2053380006/Molex/view-part/?ref=snap"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17860,7 +17861,7 @@
 			)
 		)
 		(property "MP" "2053380006"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17870,7 +17871,7 @@
 			)
 		)
 		(property "Description_1" "\nConnector Header Surface Mount, Right Angle 6 position 0.079 (2.00mm)\n"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17880,7 +17881,7 @@
 			)
 		)
 		(property "Availability" "In Stock"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17890,7 +17891,7 @@
 			)
 		)
 		(property "MANUFACTURER" "Molex"
-			(at 203.2 165.1 0)
+			(at 314.96 38.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17934,7 +17935,7 @@
 	)
 	(wire
 		(pts
-			(xy 193.04 177.8) (xy 193.04 182.88)
+			(xy 304.8 50.8) (xy 304.8 55.88)
 		)
 		(stroke
 			(width 0)
@@ -17944,7 +17945,7 @@
 	)
 	(hierarchical_label "RW_I2C_SCL"
 		(shape bidirectional)
-		(at 193.04 182.88 270)
+		(at 304.8 55.88 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -17956,7 +17957,7 @@
 	)
 	(wire
 		(pts
-			(xy 195.58 177.8) (xy 195.58 182.88)
+			(xy 307.34 50.8) (xy 307.34 55.88)
 		)
 		(stroke
 			(width 0)
@@ -17966,7 +17967,7 @@
 	)
 	(hierarchical_label "RW_I2C_SDA"
 		(shape bidirectional)
-		(at 195.58 182.88 270)
+		(at 307.34 55.88 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -17978,7 +17979,7 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 177.8) (xy 198.12 182.88)
+			(xy 309.88 50.8) (xy 309.88 55.88)
 		)
 		(stroke
 			(width 0)
@@ -17988,7 +17989,7 @@
 	)
 	(hierarchical_label "RW_EN"
 		(shape input)
-		(at 198.12 182.88 270)
+		(at 309.88 55.88 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -18000,7 +18001,7 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 177.8) (xy 200.66 182.88)
+			(xy 312.42 50.8) (xy 312.42 55.88)
 		)
 		(stroke
 			(width 0)
@@ -18010,7 +18011,7 @@
 	)
 	(hierarchical_label "RW_FAULT"
 		(shape output)
-		(at 200.66 182.88 270)
+		(at 312.42 55.88 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -18022,7 +18023,7 @@
 	)
 	(wire
 		(pts
-			(xy 203.2 177.8) (xy 203.2 182.88)
+			(xy 314.96 50.8) (xy 314.96 55.88)
 		)
 		(stroke
 			(width 0)
@@ -18032,7 +18033,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 203.2 182.88 180)
+		(at 314.96 55.88 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18040,7 +18041,7 @@
 		(dnp no)
 		(uuid "e5316a94-7302-595f-98e4-e1723b2460f9")
 		(property "Reference" "#PWR262"
-			(at 203.2 182.88 0)
+			(at 314.96 55.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18049,7 +18050,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 203.2 186.69 0)
+			(at 314.96 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18057,7 +18058,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 203.2 182.88 0)
+			(at 314.96 55.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18066,7 +18067,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 203.2 182.88 0)
+			(at 314.96 55.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18075,7 +18076,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 203.2 182.88 0)
+			(at 314.96 55.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18097,7 +18098,7 @@
 	)
 	(wire
 		(pts
-			(xy 205.74 177.8) (xy 205.74 185.42)
+			(xy 317.5 50.8) (xy 317.5 58.42)
 		)
 		(stroke
 			(width 0)
@@ -18107,7 +18108,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 205.74 185.42 0)
+		(at 317.5 58.42 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18115,7 +18116,7 @@
 		(dnp no)
 		(uuid "5f07193b-307c-5b57-b7ff-c337f628a085")
 		(property "Reference" "#PWR263"
-			(at 205.74 185.42 0)
+			(at 317.5 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18124,7 +18125,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 205.74 189.23 0)
+			(at 317.5 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18132,7 +18133,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 205.74 185.42 0)
+			(at 317.5 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18141,7 +18142,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 205.74 185.42 0)
+			(at 317.5 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18150,7 +18151,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 205.74 185.42 0)
+			(at 317.5 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18171,16 +18172,16 @@
 		)
 	)
 	(no_connect
-		(at 210.82 177.8)
+		(at 322.58 50.8)
 		(uuid "18dc7538-1086-559c-a13e-ec8b4f6dcf95")
 	)
 	(no_connect
-		(at 213.36 177.8)
+		(at 325.12 50.8)
 		(uuid "607b5921-8bac-526d-97b4-716e1ba50d1f")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 222.25 167.64 0)
+		(at 334.01 40.64 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18189,7 +18190,7 @@
 		(fields_autoplaced yes)
 		(uuid "6930d5df-c7ef-56ee-9cdb-f41505a5ea03")
 		(property "Reference" "R103"
-			(at 223.774 166.37 0)
+			(at 335.534 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18198,7 +18199,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 223.774 168.91 0)
+			(at 335.534 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18207,7 +18208,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder"
-			(at 222.25 167.64 0)
+			(at 334.01 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18216,7 +18217,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 222.25 167.64 0)
+			(at 334.01 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18225,7 +18226,7 @@
 			)
 		)
 		(property "Description" "Pull-up I2C1 SCL (RW)"
-			(at 222.25 167.64 0)
+			(at 334.01 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18250,7 +18251,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 222.25 163.83 0)
+		(at 334.01 36.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18258,7 +18259,7 @@
 		(dnp no)
 		(uuid "d4d444d2-9622-5fb1-9f1a-dce425e11608")
 		(property "Reference" "#PWR264"
-			(at 222.25 163.83 0)
+			(at 334.01 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18267,7 +18268,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 222.25 160.02 0)
+			(at 334.01 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18275,7 +18276,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 222.25 163.83 0)
+			(at 334.01 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18284,7 +18285,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 222.25 163.83 0)
+			(at 334.01 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18293,7 +18294,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 222.25 163.83 0)
+			(at 334.01 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18315,7 +18316,7 @@
 	)
 	(wire
 		(pts
-			(xy 222.25 171.45) (xy 222.25 173.99)
+			(xy 334.01 44.45) (xy 334.01 46.99)
 		)
 		(stroke
 			(width 0)
@@ -18324,7 +18325,7 @@
 		(uuid "a2c467ad-a2d0-5aef-b9ae-23323995746c")
 	)
 	(label "RW_I2C_SCL"
-		(at 222.25 173.99 270)
+		(at 334.01 46.99 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -18336,7 +18337,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 232.41 167.64 0)
+		(at 344.17 40.64 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18345,7 +18346,7 @@
 		(fields_autoplaced yes)
 		(uuid "721159b4-b718-5189-aa56-b4a16c3ed1d6")
 		(property "Reference" "R104"
-			(at 233.934 166.37 0)
+			(at 345.694 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18354,7 +18355,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 233.934 168.91 0)
+			(at 345.694 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18363,7 +18364,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder"
-			(at 232.41 167.64 0)
+			(at 344.17 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18372,7 +18373,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 232.41 167.64 0)
+			(at 344.17 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18381,7 +18382,7 @@
 			)
 		)
 		(property "Description" "Pull-up I2C1 SDA (RW)"
-			(at 232.41 167.64 0)
+			(at 344.17 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18406,7 +18407,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 232.41 163.83 0)
+		(at 344.17 36.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18414,7 +18415,7 @@
 		(dnp no)
 		(uuid "29e6bdb5-dec8-5cf0-98d5-8b139c1ebe2d")
 		(property "Reference" "#PWR265"
-			(at 232.41 163.83 0)
+			(at 344.17 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18423,7 +18424,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 232.41 160.02 0)
+			(at 344.17 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18431,7 +18432,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 232.41 163.83 0)
+			(at 344.17 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18440,7 +18441,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 232.41 163.83 0)
+			(at 344.17 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18449,7 +18450,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 232.41 163.83 0)
+			(at 344.17 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18471,7 +18472,7 @@
 	)
 	(wire
 		(pts
-			(xy 232.41 171.45) (xy 232.41 173.99)
+			(xy 344.17 44.45) (xy 344.17 46.99)
 		)
 		(stroke
 			(width 0)
@@ -18480,7 +18481,7 @@
 		(uuid "388d73c0-5b8f-52ae-ac39-d2a8966991ce")
 	)
 	(label "RW_I2C_SDA"
-		(at 232.41 173.99 270)
+		(at 344.17 46.99 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -18492,7 +18493,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 242.57 167.64 0)
+		(at 354.33 40.64 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18501,7 +18502,7 @@
 		(fields_autoplaced yes)
 		(uuid "4f81fda0-d957-58b5-a4c8-340f72348377")
 		(property "Reference" "R105"
-			(at 244.094 166.37 0)
+			(at 355.854 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18510,7 +18511,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 244.094 168.91 0)
+			(at 355.854 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18519,7 +18520,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder"
-			(at 242.57 167.64 0)
+			(at 354.33 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18528,7 +18529,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 242.57 167.64 0)
+			(at 354.33 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18537,7 +18538,7 @@
 			)
 		)
 		(property "Description" "Pull-up RW_FAULT (OD)"
-			(at 242.57 167.64 0)
+			(at 354.33 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18562,7 +18563,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 242.57 163.83 0)
+		(at 354.33 36.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18570,7 +18571,7 @@
 		(dnp no)
 		(uuid "40c21cb8-92f0-510e-855e-68a206022458")
 		(property "Reference" "#PWR266"
-			(at 242.57 163.83 0)
+			(at 354.33 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18579,7 +18580,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 242.57 160.02 0)
+			(at 354.33 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18587,7 +18588,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 242.57 163.83 0)
+			(at 354.33 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18596,7 +18597,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 242.57 163.83 0)
+			(at 354.33 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18605,7 +18606,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 242.57 163.83 0)
+			(at 354.33 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18627,7 +18628,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 171.45) (xy 242.57 173.99)
+			(xy 354.33 44.45) (xy 354.33 46.99)
 		)
 		(stroke
 			(width 0)
@@ -18636,7 +18637,7 @@
 		(uuid "eadd705f-ffc5-56f9-9afd-949a00f80265")
 	)
 	(label "RW_FAULT"
-		(at 242.57 173.99 270)
+		(at 354.33 46.99 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -18648,7 +18649,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 252.73 167.64 0)
+		(at 364.49 40.64 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18657,7 +18658,7 @@
 		(fields_autoplaced yes)
 		(uuid "cebfe075-2665-52ff-93e9-17187cb020a3")
 		(property "Reference" "R106"
-			(at 254.254 166.37 0)
+			(at 366.014 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18666,7 +18667,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 254.254 168.91 0)
+			(at 366.014 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18675,7 +18676,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder"
-			(at 252.73 167.64 0)
+			(at 364.49 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18684,7 +18685,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 252.73 167.64 0)
+			(at 364.49 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18693,7 +18694,7 @@
 			)
 		)
 		(property "Description" "Pull-down RW_EN (boot OFF)"
-			(at 252.73 167.64 0)
+			(at 364.49 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18718,7 +18719,7 @@
 	)
 	(wire
 		(pts
-			(xy 252.73 163.83) (xy 252.73 161.29)
+			(xy 364.49 36.83) (xy 364.49 34.29)
 		)
 		(stroke
 			(width 0)
@@ -18727,7 +18728,7 @@
 		(uuid "9821de02-b5df-548b-bb9b-eb088332167e")
 	)
 	(label "RW_EN"
-		(at 252.73 161.29 90)
+		(at 364.49 34.29 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -18739,7 +18740,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 252.73 171.45 0)
+		(at 364.49 44.45 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18747,7 +18748,7 @@
 		(dnp no)
 		(uuid "3c293226-fde2-572f-89df-bb75460d29aa")
 		(property "Reference" "#PWR267"
-			(at 252.73 171.45 0)
+			(at 364.49 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18756,7 +18757,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 252.73 175.26 0)
+			(at 364.49 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18764,7 +18765,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 252.73 171.45 0)
+			(at 364.49 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18773,7 +18774,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 252.73 171.45 0)
+			(at 364.49 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18782,7 +18783,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 252.73 171.45 0)
+			(at 364.49 44.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18804,7 +18805,7 @@
 	)
 	(text "DEBUG UART2 + NRST"
 		(exclude_from_sim no)
-		(at 261.62 152.4 0)
+		(at 304.8 109.22 0)
 		(effects
 			(font
 				(size 1.8 1.8)
@@ -18816,7 +18817,7 @@
 	)
 	(symbol
 		(lib_id "adcs_board:MTLW-104-X-X-S-X")
-		(at 271.78 167.64 90)
+		(at 314.96 124.46 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18824,7 +18825,7 @@
 		(dnp no)
 		(uuid "382e483d-f247-5c0f-9473-a461bf40edeb")
 		(property "Reference" "J10"
-			(at 280.416 167.894 90)
+			(at 323.596 124.714 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18833,7 +18834,7 @@
 			)
 		)
 		(property "Value" "MTLW-104-05-G-S-170-ND"
-			(at 281.686 160.274 90)
+			(at 324.866 117.094 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18842,7 +18843,7 @@
 			)
 		)
 		(property "Footprint" "adcs_board:SAMTEC_MTLW-104-X-X-S-X"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18852,7 +18853,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18861,7 +18862,7 @@
 			)
 		)
 		(property "Description" "Bench Debug Header: NRST + USART2 (PD5/PD6) + GND"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18870,7 +18871,7 @@
 			)
 		)
 		(property "MF" "Samtec"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18880,7 +18881,7 @@
 			)
 		)
 		(property "Description_1" "\n                        \n                            Connector Header Through Hole 4 position 0.100 (2.54mm)\n                        \n"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18890,7 +18891,7 @@
 			)
 		)
 		(property "Package" "None"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18900,7 +18901,7 @@
 			)
 		)
 		(property "Price" "None"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18910,7 +18911,7 @@
 			)
 		)
 		(property "Check_prices" "https://www.snapeda.com/parts/MTLW-104-07-T-S-300/Samtec/view-part/?ref=eda"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18920,7 +18921,7 @@
 			)
 		)
 		(property "STANDARD" "Manufacturer Recommendations"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18930,7 +18931,7 @@
 			)
 		)
 		(property "PARTREV" "A"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18940,7 +18941,7 @@
 			)
 		)
 		(property "SnapEDA_Link" "https://www.snapeda.com/parts/MTLW-104-07-T-S-300/Samtec/view-part/?ref=snap"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18950,7 +18951,7 @@
 			)
 		)
 		(property "MP" "MTLW-104-07-T-S-300"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18960,7 +18961,7 @@
 			)
 		)
 		(property "Availability" "In Stock"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18970,7 +18971,7 @@
 			)
 		)
 		(property "MANUFACTURER" "Samtec"
-			(at 271.78 167.64 0)
+			(at 314.96 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19002,7 +19003,7 @@
 	)
 	(wire
 		(pts
-			(xy 266.7 177.8) (xy 266.7 182.88)
+			(xy 309.88 134.62) (xy 309.88 139.7)
 		)
 		(stroke
 			(width 0)
@@ -19012,7 +19013,7 @@
 	)
 	(hierarchical_label "NRST"
 		(shape bidirectional)
-		(at 266.7 182.88 270)
+		(at 309.88 139.7 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -19024,7 +19025,7 @@
 	)
 	(wire
 		(pts
-			(xy 269.24 177.8) (xy 269.24 182.88)
+			(xy 312.42 134.62) (xy 312.42 139.7)
 		)
 		(stroke
 			(width 0)
@@ -19034,7 +19035,7 @@
 	)
 	(hierarchical_label "DEBUG_UART_TX"
 		(shape input)
-		(at 269.24 182.88 270)
+		(at 312.42 139.7 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -19046,7 +19047,7 @@
 	)
 	(wire
 		(pts
-			(xy 271.78 177.8) (xy 271.78 182.88)
+			(xy 314.96 134.62) (xy 314.96 139.7)
 		)
 		(stroke
 			(width 0)
@@ -19056,7 +19057,7 @@
 	)
 	(hierarchical_label "DEBUG_UART_RX"
 		(shape output)
-		(at 271.78 182.88 270)
+		(at 314.96 139.7 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -19068,7 +19069,7 @@
 	)
 	(wire
 		(pts
-			(xy 274.32 177.8) (xy 274.32 185.42)
+			(xy 317.5 134.62) (xy 317.5 142.24)
 		)
 		(stroke
 			(width 0)
@@ -19078,7 +19079,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 274.32 185.42 0)
+		(at 317.5 142.24 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -19086,7 +19087,7 @@
 		(dnp no)
 		(uuid "225697e6-c225-5f3b-bd6c-d420edc948a1")
 		(property "Reference" "#PWR268"
-			(at 274.32 185.42 0)
+			(at 317.5 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19095,7 +19096,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 274.32 189.23 0)
+			(at 317.5 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19103,7 +19104,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 274.32 185.42 0)
+			(at 317.5 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19112,7 +19113,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 274.32 185.42 0)
+			(at 317.5 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19121,7 +19122,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 274.32 185.42 0)
+			(at 317.5 142.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19140,5 +19141,305 @@
 				)
 			)
 		)
+	)
+	(polyline
+		(pts
+			(xy 14 14) (xy 72 14) (xy 72 56) (xy 14 56) (xy 14 14)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 155 50 40 1)
+		)
+		(uuid "b6191be0-4dd1-56e8-96aa-694d8424f58f")
+	)
+	(text "AMS1117-3.3 LDO: +5V -> +3V3\nC52/C54 22uF bulk; D6 green PWR LED"
+		(exclude_from_sim no)
+		(at 16 50 0)
+		(effects
+			(font
+				(size 1.04 1.04)
+				(color 70 55 55 1)
+			)
+			(justify left top)
+		)
+		(uuid "078c5ee3-1f19-5d43-a359-25998e2335a3")
+	)
+	(polyline
+		(pts
+			(xy 14 60) (xy 72 60) (xy 72 105) (xy 14 105) (xy 14 60)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 65 85 115 1)
+		)
+		(uuid "c13a0289-6934-5329-b3c7-d9f6b034a996")
+	)
+	(text "J6: +5V/+3V3, CAN,\nenable_ehs (PC7),\nboot_ehs (PC8)"
+		(exclude_from_sim no)
+		(at 48 65 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 55 65 85 1)
+			)
+			(justify left top)
+		)
+		(uuid "0d3dceb9-2661-5d1a-b314-14e976825d48")
+	)
+	(polyline
+		(pts
+			(xy 14 107) (xy 96 107) (xy 96 139) (xy 14 139) (xy 14 107)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 135 85 20 1)
+		)
+		(uuid "9a68f776-68f6-516a-b1a1-427db5114a33")
+	)
+	(text "ASFL1-8.000MHZ active oscillator -> STM32 PH0 (HSE Bypass -> 76.8 MHz)"
+		(exclude_from_sim no)
+		(at 16 134.5 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 95 60 20 1)
+			)
+			(justify left top)
+		)
+		(uuid "15704cba-6ec4-5212-9d4f-9dd890c2000e")
+	)
+	(polyline
+		(pts
+			(xy 14 142) (xy 122 142) (xy 122 208) (xy 14 208) (xy 14 142)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 80 140 1)
+		)
+		(uuid "16ea0c9d-5f26-585d-9f47-ecc70b4a2627")
+	)
+	(text "- J5 (6-pin Molex): Coarse Sun Sensor (SS_AIN0, SS_AIN1) + CAN tap + +3V3/GND\n- J7 (6-pin Molex): 3-Axis Magnetorquer Coils (X/X2, Y/Y2, Z/Z2 from U30/U31)\n- J8 (4-pin Samtec): SWD programming header (+3V3, SWDIO, SWDCLK, GND)\n- H5..H8: 4x CubeSat M3 mechanical mounting holes"
+		(exclude_from_sim no)
+		(at 16 193 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 35 50 75 1)
+			)
+			(justify left top)
+		)
+		(uuid "d7785d25-d8a1-50a5-a4ab-cb9b8d877210")
+	)
+	(polyline
+		(pts
+			(xy 75 14) (xy 166 14) (xy 166 103) (xy 75 103) (xy 75 14)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 25 95 130 1)
+		)
+		(uuid "3227ea15-e688-5222-bca5-92d098e68328")
+	)
+	(text "U1 MCP2515 (SPI4: PE2/5/6, PE4 CS)\nY1 = 8 MHz (C2/C3=22pF) -> 500 kbps\nCNF1=0x00, CNF2=0x91, CNF3=0x01\nU22 SN65HVD230DR | R2 120R + JP1"
+		(exclude_from_sim no)
+		(at 97 50 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 20 70 95 1)
+			)
+			(justify left top)
+		)
+		(uuid "5a6b614f-a005-58bb-88f5-24b1788a1094")
+	)
+	(polyline
+		(pts
+			(xy 169 13) (xy 290 13) (xy 290 55) (xy 169 55) (xy 169 13)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 35 120 55 1)
+		)
+		(uuid "d7cf2ba5-1684-52db-b7f3-390336c6a23d")
+	)
+	(text "A3G4250D (I2C3 400 kHz: PA8 SCL, PC9 SDA, R54/R7 4.7k PU)\nCS=HIGH (R98 10k) -> I2C mode | SA0=LOW (R99 10k) -> addr 0x68"
+		(exclude_from_sim no)
+		(at 172 49 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 25 85 40 1)
+			)
+			(justify left top)
+		)
+		(uuid "fb2168db-35f3-541b-b186-6cd0e2746801")
+	)
+	(polyline
+		(pts
+			(xy 168 57) (xy 290 57) (xy 290 117) (xy 168 117) (xy 168 57)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 145 85 20 1)
+		)
+		(uuid "ae90d11a-8ecf-5da7-ae6a-f5199b0d872f")
+	)
+	(text "U20 TMCS1101A3B: 200 mV/A, Vzero=1.65V -> PB1 (ADC1_IN9)\nRight: U19 PLLFILT (R32/C70/C71) | Bottom: R97..R99 10k PU/PD"
+		(exclude_from_sim no)
+		(at 172 88 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 95 60 20 1)
+			)
+			(justify left top)
+		)
+		(uuid "402e1c42-5c23-512e-8b5d-7372e515c15e")
+	)
+	(polyline
+		(pts
+			(xy 100 106) (xy 165 106) (xy 165 145) (xy 100 145) (xy 100 106)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 70 80 110 1)
+		)
+		(uuid "f60390e7-74f7-5fc7-9fc3-0d1559a1f0ec")
+	)
+	(polyline
+		(pts
+			(xy 126 150) (xy 178 150) (xy 178 185) (xy 126 185) (xy 126 150)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 70 80 110 1)
+		)
+		(uuid "013b76cd-22c7-5198-8e3c-c22907c236c8")
+	)
+	(text "Ferrite bead FB2 isolates VDDA"
+		(exclude_from_sim no)
+		(at 128 180.5 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 55 65 85 1)
+			)
+			(justify left top)
+		)
+		(uuid "93ae73a4-d555-57cb-b1ac-c76998431344")
+	)
+	(polyline
+		(pts
+			(xy 198 119) (xy 272 119) (xy 272 163) (xy 198 163) (xy 198 119)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 90 95 110 1)
+		)
+		(uuid "cb5d846c-f334-594d-978e-a6656561cbd7")
+	)
+	(text "SPI1 (PA4..7) + R26..R31 10k pull-ups\nHardware reserved (driver skipped in Rev. 2 FW)"
+		(exclude_from_sim no)
+		(at 200 156 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 65 70 85 1)
+			)
+			(justify left top)
+		)
+		(uuid "c365a757-6224-5ab3-84b7-722003aa8d24")
+	)
+	(polyline
+		(pts
+			(xy 296 18) (xy 405 18) (xy 405 96) (xy 296 96) (xy 296 18)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 20 115 105 1)
+		)
+		(uuid "b0dfad77-8c8b-53d5-b542-0ec3c191870c")
+	)
+	(text "REACTION WHEELS EXPANSION INTERFACE (J9, 6-PIN MOLEX 2053380006)\n- Pin 1: RW_I2C_SCL (PB6 I2C1_SCL, 400 kHz, R103 4.7k PU)\n- Pin 2: RW_I2C_SDA (PB7 I2C1_SDA, 400 kHz, R104 4.7k PU)\n- Pin 3: RW_EN      (PD2 active-HIGH enable, R106 10k pull-down)\n- Pin 4: RW_FAULT   (PD3 active-LOW open-drain, R105 10k pull-up)\n- Pin 5: +3V3 logic rail | Pin 6: GND | I2C 7-bit addr = 0x42 (CRC-8)"
+		(exclude_from_sim no)
+		(at 299 72 0)
+		(effects
+			(font
+				(size 1.04 1.04)
+				(color 20 85 80 1)
+			)
+			(justify left top)
+		)
+		(uuid "aa1989d2-c7f5-5c19-b671-ff37024c2ea2")
+	)
+	(polyline
+		(pts
+			(xy 296 102) (xy 405 102) (xy 405 174) (xy 296 174) (xy 296 102)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 80 150 1)
+		)
+		(uuid "69e109f6-f52c-5a92-994f-b80a8b416e3a")
+	)
+	(text "BENCH DEBUG HEADER (J10, 4-PIN SAMTEC MTLW-104)\n- Pin 1: NRST (STM32 active-low reset, shared with C1)\n- Pin 2: DEBUG_UART_TX (PD5 USART2_TX, 115200 8N1)\n- Pin 3: DEBUG_UART_RX (PD6 USART2_RX)\n- Pin 4: GND | Enabled via -DADCS_ENABLE_DEBUG_CONSOLE"
+		(exclude_from_sim no)
+		(at 299 154 0)
+		(effects
+			(font
+				(size 1.04 1.04)
+				(color 25 60 125 1)
+			)
+			(justify left top)
+		)
+		(uuid "fd744f44-f892-5335-a385-42e9c9a355ce")
+	)
+	(polyline
+		(pts
+			(xy 296 180) (xy 405 180) (xy 405 248) (xy 296 248) (xy 296 180)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 55 70 105 1)
+		)
+		(uuid "b2532007-571b-51dc-81c8-af82f48cd789")
+	)
+	(text "PCB & ASSEMBLY DESIGN NOTES (REV. 2)"
+		(exclude_from_sim no)
+		(at 299 182 0)
+		(effects
+			(font
+				(size 1.28 1.28)
+				(bold yes)
+				(color 35 55 95 1)
+			)
+			(justify left top)
+		)
+		(uuid "973ef898-d271-5580-a15c-c6beb8311800")
+	)
+	(text "1. CAN Termination: Populate R2 (120 Ohm). Close JP1 only when ADCS\n   sits at an electrical end of the CubeSat CAN bus.\n2. Analog Isolation: Keep FB2 + C62/C64/C67 close to STM32 VDDA/VREF+.\n3. CAN Crystal: Y1 = ABLS-8.000MHZ-B2-T (8 MHz, CL=18pF, C2/C3=22pF).\n   Place crystal and load capacitors tightly next to U1 OSC1/OSC2.\n4. RW Connector J9: Edge-mounted top edge (5.43 mm setback matching\n   J5/J7); pull-ups R103..R106 placed immediately below pins 1..4.\n5. Debug Header J10: Aligned directly below SWD header J8 on right edge.\n   Optional DNP for flight build if bench UART is not required.\n6. Unused microSD (J1): SPI1 pins reserved; pull-ups prevent floating."
+		(exclude_from_sim no)
+		(at 299 186.5 0)
+		(effects
+			(font
+				(size 1.06 1.06)
+				(color 40 50 70 1)
+			)
+			(justify left top)
+		)
+		(uuid "3b9e16ff-0cf3-5fbc-be07-82a9817da381")
 	)
 )

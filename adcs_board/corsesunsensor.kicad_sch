@@ -5,11 +5,12 @@
 	(uuid "8b9a5cf0-17b5-4917-8de6-f7ff77f566c9")
 	(paper "A4")
 	(title_block
-		(title "Atitude determination and control system")
-		(date "2025-03-14")
-		(rev "1.0")
-		(company "SpaceLab - Federal University of Santa catarina")
+		(title "ADCS Rev. 2 - Coarse Sun Sensor & 2.5 V Reference")
+		(date "2026-12-31")
+		(rev "2.0")
+		(company "SpaceLab - Federal University of Santa Catarina")
 		(comment 1 "Eng. Felipe Juliano - felipecostajuliano@live.com")
+		(comment 2 "U23 ADS1257 (SPI3, PD1 DRDY, 7.68 MHz) | U24 REF5025AID")
 	)
 	(lib_symbols
 		(symbol "Device:C"
@@ -1443,7 +1444,7 @@
 		)
 		(uuid "07a89ff7-e099-4359-8190-c520a522f68f")
 	)
-	(text "DECOPOULING CAPACITORS\n"
+	(text "POWER DECOUPLING (+5V AVDD / +3V3 DVDD)"
 		(exclude_from_sim no)
 		(at 68.58 110.744 0)
 		(effects
@@ -2380,7 +2381,7 @@
 		(uuid "ffff736b-ba62-4858-af66-b3c1a3631481")
 	)
 	(hierarchical_label "INT"
-		(shape input)
+		(shape output)
 		(at 190.5 52.07 0)
 		(effects
 			(font
@@ -2424,7 +2425,7 @@
 		(uuid "4260261b-bce7-4efc-a931-d02b82bce85d")
 	)
 	(hierarchical_label "MISO"
-		(shape input)
+		(shape output)
 		(at 190.5 71.12 0)
 		(effects
 			(font
@@ -5535,5 +5536,123 @@
 	(no_connect
 		(at 130.81 72.39)
 		(uuid "948733f4-cde0-5b54-8def-d951b8c2cce1")
+	)
+	(polyline
+		(pts
+			(xy 58 56) (xy 118 56) (xy 118 105) (xy 58 105) (xy 58 56)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 170 105 15 1)
+		)
+		(uuid "81e7c557-0cac-5a47-83b7-2195e582bcee")
+	)
+	(text "ANTI-ALIASING AFE (fc = 5.3 kHz)"
+		(exclude_from_sim no)
+		(at 60 57.5 0)
+		(effects
+			(font
+				(size 1.1 1.1)
+				(bold yes)
+				(color 150 85 10 1)
+			)
+			(justify left top)
+		)
+		(uuid "73561dd8-0ba4-568a-8ef2-9b0becb84671")
+	)
+	(polyline
+		(pts
+			(xy 120 36) (xy 224 36) (xy 224 96) (xy 120 96) (xy 120 36)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 80 145 1)
+		)
+		(uuid "dfbc2e3e-31ff-5db8-9591-f7ae507b0137")
+	)
+	(text "U23: 24-BIT DELTA-SIGMA ADC (ADS1257IRGWT, SPI3)"
+		(exclude_from_sim no)
+		(at 122 37.5 0)
+		(effects
+			(font
+				(size 1.16 1.16)
+				(bold yes)
+				(color 25 65 130 1)
+			)
+			(justify left top)
+		)
+		(uuid "a66334c1-71b0-5085-9717-87c1e4e6384d")
+	)
+	(polyline
+		(pts
+			(xy 144 99) (xy 272 99) (xy 272 147) (xy 144 147) (xy 144 99)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 25 115 70 1)
+		)
+		(uuid "da2c1ceb-bbf9-527a-8d8d-36a21977b155")
+	)
+	(text "2.500 V +/-0.1% shared with U28 Mag"
+		(exclude_from_sim no)
+		(at 182 142.5 0)
+		(effects
+			(font
+				(size 1.02 1.02)
+				(color 20 85 50 1)
+			)
+			(justify left top)
+		)
+		(uuid "284972cf-3cb5-5661-9d39-f6de7f3304fa")
+	)
+	(polyline
+		(pts
+			(xy 56 108) (xy 118 108) (xy 118 147) (xy 56 147) (xy 56 108)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 70 80 110 1)
+		)
+		(uuid "12dbbc16-636f-5b21-9e8b-929f66164d71")
+	)
+	(polyline
+		(pts
+			(xy 18 154) (xy 172 154) (xy 172 194) (xy 18 194) (xy 18 154)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 55 75 115 1)
+		)
+		(uuid "3c733139-3b46-55bd-9d3c-eed4c705d360")
+	)
+	(text "COARSE SUN SENSOR & ADS1257 DESIGN NOTES (TI SBAS359)"
+		(exclude_from_sim no)
+		(at 20 155.5 0)
+		(effects
+			(font
+				(size 1.16 1.16)
+				(bold yes)
+				(color 35 55 100 1)
+			)
+			(justify left top)
+		)
+		(uuid "2adcc0d3-7e6c-5051-803c-62936832a182")
+	)
+	(text "- Input Buffer MUST BE DISABLED (BUFEN = 0): AIN3 is tied to AGND via R53 (301 Ohm),\n  which is outside the buffered common-mode range [AGND+0.5V .. AVDD-1.5V].\n- Series SPI Damping: R63..R68 (50 Ohm) limit ringing on 7.68 MHz CLKIN (PB8 TIM10_CH1)\n  and SPI3 lines (PC10/11/12, PA15 CS, PD1 SS_INT active-low DRDY).\n- Differential Conversion: V_in = (raw_24b / 2^23) * (2 * 2.500 V / PGA) | Self-cal: SELFOCAL."
+		(exclude_from_sim no)
+		(at 20 169.5 0)
+		(effects
+			(font
+				(size 1 1)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "88023de7-1062-5080-ae06-6d7108f67c37")
 	)
 )

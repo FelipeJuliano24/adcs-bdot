@@ -5,7 +5,12 @@
 	(uuid "5b9a27fe-5b32-46f9-b027-b4e6a2f6b1de")
 	(paper "A4")
 	(title_block
-		(date "2025-03-14")
+		(title "ADCS Rev. 2 - MCU Core (STM32F411VCT6)")
+		(date "2026-12-31")
+		(rev "2.0")
+		(company "SpaceLab - Federal University of Santa Catarina")
+		(comment 1 "Eng. Felipe Juliano - felipecostajuliano@live.com")
+		(comment 2 "76.8 MHz SYSCLK | SPI1/3/4/5 | I2C1/3 | TIM1/2/4/10 | ADC1")
 	)
 	(lib_symbols
 		(symbol "Device:C"
@@ -3406,7 +3411,7 @@
 		(uuid "6164bd6c-48c9-4457-9e4b-f0f548587df3")
 	)
 	(hierarchical_label "GYRO_I2C_CS"
-		(shape input)
+		(shape output)
 		(at 189.23 77.47 0)
 		(effects
 			(font
@@ -3417,7 +3422,7 @@
 		(uuid "04879119-b0e3-4a23-82e5-18d6a66bdf2e")
 	)
 	(hierarchical_label "SWDIO"
-		(shape input)
+		(shape bidirectional)
 		(at 189.23 69.85 0)
 		(effects
 			(font
@@ -3439,7 +3444,7 @@
 		(uuid "08449f23-60ff-4280-b81a-24e6b583aac5")
 	)
 	(hierarchical_label "AIN2u8"
-		(shape input)
+		(shape output)
 		(at 189.23 95.25 0)
 		(effects
 			(font
@@ -3450,7 +3455,7 @@
 		(uuid "15b15025-e82e-4dc6-98d1-d0954e18247e")
 	)
 	(hierarchical_label "BIN2u8"
-		(shape input)
+		(shape output)
 		(at 189.23 100.33 0)
 		(effects
 			(font
@@ -3461,7 +3466,7 @@
 		(uuid "15d60bca-a88e-4482-949e-d29e985079c6")
 	)
 	(hierarchical_label "can_ss"
-		(shape input)
+		(shape output)
 		(at 105.41 67.31 180)
 		(effects
 			(font
@@ -3494,7 +3499,7 @@
 		(uuid "21da21dc-d838-4b77-b182-40ca0006c8f2")
 	)
 	(hierarchical_label "enable_ehs"
-		(shape input)
+		(shape output)
 		(at 189.23 90.17 0)
 		(effects
 			(font
@@ -3527,7 +3532,7 @@
 		(uuid "307cc50f-8ca4-43f6-bf22-692715b39c63")
 	)
 	(hierarchical_label "SRI_IN"
-		(shape input)
+		(shape output)
 		(at 189.23 105.41 0)
 		(effects
 			(font
@@ -3538,7 +3543,7 @@
 		(uuid "30f317a7-911c-4fe3-a9d4-83c38cbf9a19")
 	)
 	(hierarchical_label "can_reset"
-		(shape input)
+		(shape output)
 		(at 105.41 77.47 180)
 		(effects
 			(font
@@ -3549,7 +3554,7 @@
 		(uuid "3a81e39f-c356-49b2-ad59-c864ac8a9417")
 	)
 	(hierarchical_label "MAG_I{slash}O_CLOCK"
-		(shape input)
+		(shape output)
 		(at 154.94 144.78 270)
 		(effects
 			(font
@@ -3560,7 +3565,7 @@
 		(uuid "3d1aca32-a8ed-4bc3-a9a2-bc612b9e32b4")
 	)
 	(hierarchical_label "nsleepu7"
-		(shape input)
+		(shape output)
 		(at 189.23 123.19 0)
 		(effects
 			(font
@@ -3582,7 +3587,7 @@
 		(uuid "413df116-f8ba-4cea-8f83-04bccf5e5796")
 	)
 	(hierarchical_label "boot_ehs"
-		(shape input)
+		(shape output)
 		(at 189.23 87.63 0)
 		(effects
 			(font
@@ -3615,7 +3620,7 @@
 		(uuid "5794c1c0-3fbb-45ad-b969-12c7d6839dbf")
 	)
 	(hierarchical_label "GYRO_I2C_SDL"
-		(shape input)
+		(shape bidirectional)
 		(at 189.23 82.55 0)
 		(effects
 			(font
@@ -3626,7 +3631,7 @@
 		(uuid "582189ea-b1d7-4902-94a6-f814582e07f1")
 	)
 	(hierarchical_label "MAG_SPI_SCK"
-		(shape input)
+		(shape output)
 		(at 160.02 144.78 270)
 		(effects
 			(font
@@ -3637,7 +3642,7 @@
 		(uuid "5d43bb7e-2645-42bc-b997-6acd252ae55d")
 	)
 	(hierarchical_label "SS_CS"
-		(shape input)
+		(shape output)
 		(at 175.26 40.64 90)
 		(effects
 			(font
@@ -3670,7 +3675,7 @@
 		(uuid "638faff3-511b-427c-bd5d-74e3f01a0819")
 	)
 	(hierarchical_label "MAG_CS_SS"
-		(shape input)
+		(shape output)
 		(at 157.48 144.78 270)
 		(effects
 			(font
@@ -3681,7 +3686,7 @@
 		(uuid "79f4d1c7-3c3a-457d-af2b-e67c0171bf2f")
 	)
 	(hierarchical_label "can_mosi"
-		(shape input)
+		(shape output)
 		(at 105.41 72.39 180)
 		(effects
 			(font
@@ -3703,7 +3708,7 @@
 		(uuid "843bc14b-a802-4c17-a8d9-0c249566559c")
 	)
 	(hierarchical_label "BIN2u7"
-		(shape input)
+		(shape output)
 		(at 189.23 115.57 0)
 		(effects
 			(font
@@ -3714,7 +3719,7 @@
 		(uuid "8c1e8b64-98d6-45be-8101-3e11a1a658c2")
 	)
 	(hierarchical_label "BIN1u7"
-		(shape input)
+		(shape output)
 		(at 167.64 144.78 270)
 		(effects
 			(font
@@ -3725,7 +3730,7 @@
 		(uuid "944a1f06-67a9-4394-b382-9cdb35ea3027")
 	)
 	(hierarchical_label "SD_SPI_SS"
-		(shape input)
+		(shape output)
 		(at 124.46 144.78 270)
 		(effects
 			(font
@@ -3747,7 +3752,7 @@
 		(uuid "9cb48927-dd27-4b86-adf7-d66dfa0ac9f2")
 	)
 	(hierarchical_label "BIN1u8"
-		(shape input)
+		(shape output)
 		(at 189.23 102.87 0)
 		(effects
 			(font
@@ -3758,7 +3763,7 @@
 		(uuid "9f54a07f-9971-4e03-ad50-991730f30f8e")
 	)
 	(hierarchical_label "SD_SPI_SLK"
-		(shape input)
+		(shape output)
 		(at 127 144.78 270)
 		(effects
 			(font
@@ -3769,7 +3774,7 @@
 		(uuid "a669a4ee-8fec-4e82-92e3-1f4044018109")
 	)
 	(hierarchical_label "AIN1u8"
-		(shape input)
+		(shape output)
 		(at 189.23 97.79 0)
 		(effects
 			(font
@@ -3780,7 +3785,7 @@
 		(uuid "a8e28003-dad2-4d68-8a0b-cd0238abb53b")
 	)
 	(hierarchical_label "SS_SPI_MOSI"
-		(shape input)
+		(shape output)
 		(at 167.64 40.64 90)
 		(effects
 			(font
@@ -3802,7 +3807,7 @@
 		(uuid "aa84c11d-d999-426a-bd26-b4f2df6a56e7")
 	)
 	(hierarchical_label "GYRO_I2C_SMBAI"
-		(shape input)
+		(shape output)
 		(at 189.23 80.01 0)
 		(effects
 			(font
@@ -3813,7 +3818,7 @@
 		(uuid "abc081ae-d16f-4b60-8bb7-86154d665230")
 	)
 	(hierarchical_label "can_sck"
-		(shape input)
+		(shape output)
 		(at 105.41 62.23 180)
 		(effects
 			(font
@@ -3835,7 +3840,7 @@
 		(uuid "b14ae986-29f6-462a-ad02-b080056463a6")
 	)
 	(hierarchical_label "SD_SPI_MOSI"
-		(shape input)
+		(shape output)
 		(at 132.08 144.78 270)
 		(effects
 			(font
@@ -3846,7 +3851,7 @@
 		(uuid "b317a783-2491-43ca-87db-fa4c013def6f")
 	)
 	(hierarchical_label "GYRO_I2C_SDA"
-		(shape input)
+		(shape bidirectional)
 		(at 189.23 85.09 0)
 		(effects
 			(font
@@ -3879,7 +3884,7 @@
 		(uuid "c77309b8-4fb5-4bfd-a349-e4454d6b8bff")
 	)
 	(hierarchical_label "SRI_IN2"
-		(shape input)
+		(shape output)
 		(at 189.23 92.71 0)
 		(effects
 			(font
@@ -3890,7 +3895,7 @@
 		(uuid "d549cda4-199f-42a0-ad5b-fef0b2283735")
 	)
 	(hierarchical_label "SS_SPI_SCK"
-		(shape input)
+		(shape output)
 		(at 172.72 40.64 90)
 		(effects
 			(font
@@ -3901,7 +3906,7 @@
 		(uuid "ddb5a44c-c14f-461d-9897-2058e79b8c24")
 	)
 	(hierarchical_label "MAG_SPI_MOSI"
-		(shape input)
+		(shape output)
 		(at 165.1 144.78 270)
 		(effects
 			(font
@@ -3923,7 +3928,7 @@
 		(uuid "f05b2779-ac0f-43c0-8090-6f470e244cf6")
 	)
 	(hierarchical_label "nsleepu8"
-		(shape input)
+		(shape output)
 		(at 189.23 107.95 0)
 		(effects
 			(font
@@ -5742,7 +5747,7 @@
 		(uuid "70ad9a57-da60-495e-8300-0a777b3a6274")
 	)
 	(hierarchical_label "SS_I{slash}O_CLOCK"
-		(shape input)
+		(shape output)
 		(at 129.54 40.64 90)
 		(effects
 			(font
@@ -7482,5 +7487,173 @@
 			(justify right)
 		)
 		(uuid "13333f7d-4088-5eb4-adf8-58da9e619fdb")
+	)
+	(polyline
+		(pts
+			(xy 223 72) (xy 283 72) (xy 283 125) (xy 223 125) (xy 223 72)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 85 145 1)
+		)
+		(uuid "d71cd2c5-0cb2-53bc-a17e-a943839bbf26")
+	)
+	(text "POWER DECOUPLING & VCAP"
+		(exclude_from_sim no)
+		(at 225 73.2 0)
+		(effects
+			(font
+				(size 1.35 1.35)
+				(bold yes)
+				(color 25 70 130 1)
+			)
+			(justify left top)
+		)
+		(uuid "24f0de80-eb33-58be-bfc7-1530ec0e0c81")
+	)
+	(polyline
+		(pts
+			(xy 15 16) (xy 73 16) (xy 73 62) (xy 15 62) (xy 15 16)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 75 150 1)
+		)
+		(uuid "0fec1267-f1db-536f-8a4f-452baadabd33")
+	)
+	(text "CLOCK TREE & TIMERS"
+		(exclude_from_sim no)
+		(at 17 17.5 0)
+		(effects
+			(font
+				(size 1.28 1.28)
+				(bold yes)
+				(color 25 65 135 1)
+			)
+			(justify left top)
+		)
+		(uuid "2e761648-c38f-5865-b136-52535931ab0b")
+	)
+	(text "- HSE Bypass (PH0): 8.000 MHz\n  (XTAL1 active oscillator)\n- PLL: M=5, N=192, P=4\n  SYSCLK = 76.8 MHz (2 WS)\n  PCLK1  = 38.4 MHz\n  PCLK2  = 76.8 MHz\n- ADS1257 Exact 7.68 MHz:\n  PE10 = TIM1_CH2N (U28 Mag)\n  PB8  = TIM10_CH1 (U23 CSS)\n- MTQ 20 kHz Slow-Decay PWM:\n  TIM2_CH1/2: PA0/PA1 (X)\n  TIM4_CH3/4: PD14/15 (Y)\n  TIM4_CH1/2: PD12/13 (Z)"
+		(exclude_from_sim no)
+		(at 17 21.8 0)
+		(effects
+			(font
+				(size 1.06 1.06)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "5709ede5-32b2-5d91-91da-0b3c5fdbbe11")
+	)
+	(polyline
+		(pts
+			(xy 15 65) (xy 73 65) (xy 73 118) (xy 15 118) (xy 15 65)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 25 110 105 1)
+		)
+		(uuid "fa90afd9-90fb-5740-8e8b-389578c3d943")
+	)
+	(text "SERIAL BUS ALLOCATION"
+		(exclude_from_sim no)
+		(at 17 66.5 0)
+		(effects
+			(font
+				(size 1.28 1.28)
+				(bold yes)
+				(color 20 95 90 1)
+			)
+			(justify left top)
+		)
+		(uuid "04db6fa7-4995-5ddc-9d7a-b2fd934329f3")
+	)
+	(text "- SPI4 (CAN MCP2515, 8 MHz):\n  PE2/5/6, PE4 CS, PE3 EXTI3,\n  PC13 RESET (500 kbps)\n- SPI5 (Mag ADS1257 U28):\n  PE12/13/14, PE11 CS, PE9 INT\n- SPI3 (Sun ADS1257 U23):\n  PC10/11/12, PA15 CS, PD1 INT\n- SPI1 (microSD J1, Reserved):\n  PA5/6/7, PA4 CS\n- I2C3 (Gyro A3G4250D 0x68):\n  PA8 SCL, PC9 SDA (400 kHz)\n- I2C1 (RW Expansion J9 0x42):\n  PB6 SCL, PB7 SDA, PD2/PD3\n- USART2 (Bench Debug J10):\n  PD5 TX, PD6 RX + NRST"
+		(exclude_from_sim no)
+		(at 17 70.8 0)
+		(effects
+			(font
+				(size 1.04 1.04)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "26c153fa-582e-5b62-80d5-c5954ad64573")
+	)
+	(polyline
+		(pts
+			(xy 15 121) (xy 73 121) (xy 73 165) (xy 15 165) (xy 15 121)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 155 60 40 1)
+		)
+		(uuid "5a0e10ed-941f-5de3-a9ad-f3db8d30908b")
+	)
+	(text "BOOT, RESET & REV. 2 NOTES"
+		(exclude_from_sim no)
+		(at 17 122.5 0)
+		(effects
+			(font
+				(size 1.28 1.28)
+				(bold yes)
+				(color 140 45 30 1)
+			)
+			(justify left top)
+		)
+		(uuid "7688db9f-f105-5900-87e6-7dea55efdcfc")
+	)
+	(text "- BOOT0 pulled LOW (R1 10k)\n  for normal Flash execution.\n- NRST: C1 100nF + exposed on\n  J10 pin 1 for bench debug.\n- PB13/PB14: NC after remapping\n  AIN1u7/AIN2u7 to PA0/PA1.\n- ADC1 Current Sense (200 mV/A):\n  PC5=Coil X (IN15)\n  PB0=Coil Y (IN8)\n  PC4=Coil Z (IN14)\n  PB1=+5V Bus (IN9)"
+		(exclude_from_sim no)
+		(at 17 126.8 0)
+		(effects
+			(font
+				(size 1.04 1.04)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "cc03c948-4547-5036-8305-1c191610e1b8")
+	)
+	(polyline
+		(pts
+			(xy 15 168) (xy 172 168) (xy 172 193) (xy 15 193) (xy 15 168)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 65 80 110 1)
+		)
+		(uuid "8f2ccbbc-4425-5c68-b8d8-f741a1182eb4")
+	)
+	(text "CRITICAL DISCRETE GPIO MAPPING (REV. 2 FIRMWARE SYNC)"
+		(exclude_from_sim no)
+		(at 17 169.5 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+				(bold yes)
+				(color 40 60 100 1)
+			)
+			(justify left top)
+		)
+		(uuid "dddba5e2-16df-5514-9ecd-248d90d07e92")
+	)
+	(text "- Magnetorquers: PB12 = U30 nSLEEP (X) | PD8 = U30 nFAULT | PD10 = U31 nSLEEP (Y/Z) | PD9 = U31 nFAULT\n- Magnetometer Set/Reset 8V: PD11 = SRI_IN (HMC1002 X/Y) | PC6 = SRI_IN2 (HMC1001 Z)\n- Gyroscope U19: PA10 = CS (HIGH=I2C) | PA9 = SA0 (LOW=0x68) | PA11 = DRDY | PA12 = INT1\n- Reaction Wheels (J9): PD2 = RW_EN (active-HIGH, R106 10k PD) | PD3 = RW_FAULT (active-LOW, R105 10k PU)\n- EHS Interface (J6): PC7 = enable_ehs | PC8 = boot_ehs (both initialized LOW at boot)"
+		(exclude_from_sim no)
+		(at 17 173.5 0)
+		(effects
+			(font
+				(size 1.04 1.04)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "6cd4950a-3c7e-58f2-9a56-b1258d5686a9")
 	)
 )

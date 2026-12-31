@@ -3,13 +3,14 @@
 	(generator "eeschema")
 	(generator_version "9.0")
 	(uuid "07ef947e-6e2a-4e75-8d5c-f2b932d05cde")
-	(paper "A4")
+	(paper "A3")
 	(title_block
-		(title "Atitude determination and control system")
-		(date "2025-03-14")
-		(rev "1.0")
-		(company "SpaceLab - Federal University of Santa catarina")
+		(title "ADCS Rev. 2 - 3-Axis AMR Magnetometer & Set/Reset")
+		(date "2026-12-31")
+		(rev "2.0")
+		(company "SpaceLab - Federal University of Santa Catarina")
 		(comment 1 "Eng. Felipe Juliano - felipecostajuliano@live.com")
+		(comment 2 "HMC1002/1001 | LM324 | U28 ADS1257 (SPI5) | U32 UCC27524A + 8V S/R")
 	)
 	(lib_symbols
 		(symbol "+5V_2"
@@ -5388,7 +5389,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "DECOPOULING CAPACITORS"
+	(text "POWER DECOUPLING (+3V3)"
 		(exclude_from_sim no)
 		(at 251.714 17.78 0)
 		(effects
@@ -5399,7 +5400,7 @@
 		)
 		(uuid "29fb85e2-69fe-41ae-b9ae-21528dcc376d")
 	)
-	(text "ADC\n"
+	(text "U28: 24-BIT ADC (ADS1257IRGWT, SPI5)"
 		(exclude_from_sim no)
 		(at 48.006 132.588 0)
 		(effects
@@ -5411,7 +5412,7 @@
 		)
 		(uuid "42ce958a-616d-43bf-914e-55aa4697445a")
 	)
-	(text "SET/RESET CIRCUIT 2"
+	(text "SET/RESET CIRCUIT 2 (Z-AXIS, 8 V BOOST)"
 		(exclude_from_sim no)
 		(at 171.196 74.422 0)
 		(effects
@@ -5433,7 +5434,7 @@
 		)
 		(uuid "bd52dcd4-f683-4934-b557-f8b7faf76eef")
 	)
-	(text "SET/RESET CIRCUIT\n"
+	(text "SET/RESET CIRCUIT 1 (X/Y-AXIS, 8 V BOOST)"
 		(exclude_from_sim no)
 		(at 171.704 123.19 0)
 		(effects
@@ -5444,7 +5445,7 @@
 		)
 		(uuid "f663bf4c-3b16-47d5-bd1f-324bb8da83e8")
 	)
-	(text "VOLTAGE REFERENCE"
+	(text "VREF = 2.5 V MID-SUPPLY BUFFER (U29)"
 		(exclude_from_sim no)
 		(at 181.356 18.288 0)
 		(effects
@@ -8919,7 +8920,7 @@
 		(uuid "692c0a00-55d7-4556-b6e9-4a42570bab25")
 	)
 	(hierarchical_label "MISO"
-		(shape input)
+		(shape output)
 		(at 133.35 170.18 0)
 		(effects
 			(font
@@ -8930,7 +8931,7 @@
 		(uuid "6fa49454-ce87-4c4e-9865-8c7fb9255e33")
 	)
 	(hierarchical_label "INT"
-		(shape input)
+		(shape output)
 		(at 133.35 151.13 0)
 		(effects
 			(font
@@ -18511,17 +18512,7 @@
 			)
 		)
 	)
-	(text "Driver de gate nao inversor:\nIRF7105 a 8V comandado por\nGPIO de 3.3V (UCC27524A)."
-		(exclude_from_sim no)
-		(at 104.14 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3048d1d5-d879-4fd6-b1de-016084642b22")
-	)
+
 	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 116.84 106.68 0)
@@ -18607,5 +18598,227 @@
 			(justify right bottom)
 		)
 		(uuid "b6487b4d-d238-4527-9b72-d50cc76bb562")
+	)
+	(polyline
+		(pts
+			(xy 15 14) (xy 165 14) (xy 165 97) (xy 15 97) (xy 15 14)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 35 125 55 1)
+		)
+		(uuid "e6f8915a-c533-5622-b778-e74982af5f94")
+	)
+	(polyline
+		(pts
+			(xy 169 14) (xy 234 14) (xy 234 66) (xy 169 66) (xy 169 14)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 25 110 105 1)
+		)
+		(uuid "8ae3d23b-6b65-5b09-9837-16bd4892cfe6")
+	)
+	(polyline
+		(pts
+			(xy 238 14) (xy 286 14) (xy 286 66) (xy 238 66) (xy 238 14)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 70 80 110 1)
+		)
+		(uuid "816d7414-8837-55de-a013-9599780b27dc")
+	)
+	(polyline
+		(pts
+			(xy 167 70) (xy 289 70) (xy 289 117) (xy 167 117) (xy 167 70)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 165 55 40 1)
+		)
+		(uuid "2fb317b7-146b-54cb-af73-d980fa878115")
+	)
+	(polyline
+		(pts
+			(xy 167 120) (xy 289 120) (xy 289 166) (xy 167 166) (xy 167 120)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 165 55 40 1)
+		)
+		(uuid "24425213-8f9d-539a-b9f2-61b879b76f37")
+	)
+	(polyline
+		(pts
+			(xy 96 99) (xy 165 99) (xy 165 139) (xy 96 139) (xy 96 99)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 145 80 20 1)
+		)
+		(uuid "0498ca7d-9172-51cc-b380-a2998c5d251f")
+	)
+	(text "U32: 8V GATE DRIVER (UCC27524A)"
+		(exclude_from_sim no)
+		(at 98 100.2 0)
+		(effects
+			(font
+				(size 1.04 1.04)
+				(bold yes)
+				(color 130 65 15 1)
+			)
+			(justify left top)
+		)
+		(uuid "58cf80bb-d4cf-5d41-8d1d-6f1202a39a8d")
+	)
+	(polyline
+		(pts
+			(xy 20 106) (xy 93 106) (xy 93 128) (xy 20 128) (xy 20 106)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 80 145 1)
+		)
+		(uuid "76b217f0-f20e-5d38-8863-34a8567bc44e")
+	)
+	(text "ADC INPUT CAPS & REF_2V5"
+		(exclude_from_sim no)
+		(at 22 107.2 0)
+		(effects
+			(font
+				(size 1.04 1.04)
+				(bold yes)
+				(color 25 65 130 1)
+			)
+			(justify left top)
+		)
+		(uuid "16596f7a-5680-5f8a-b8c0-ce5267fe65a0")
+	)
+	(polyline
+		(pts
+			(xy 20 141) (xy 165 141) (xy 165 194) (xy 20 194) (xy 20 141)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 80 145 1)
+		)
+		(uuid "ae724f06-3e65-5ee8-915c-c2bd626130c2")
+	)
+	(polyline
+		(pts
+			(xy 294 14) (xy 406 14) (xy 406 88) (xy 294 88) (xy 294 14)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 35 125 55 1)
+		)
+		(uuid "66405f23-ba7f-57c8-b058-92d6130a9e7d")
+	)
+	(text "1. AMR BRIDGES & DIFFERENTIAL GAIN STAGE"
+		(exclude_from_sim no)
+		(at 297 16 0)
+		(effects
+			(font
+				(size 1.28 1.28)
+				(bold yes)
+				(color 25 100 45 1)
+			)
+			(justify left top)
+		)
+		(uuid "5b5de539-ac0d-5328-8cb0-76a1b8092b99")
+	)
+	(text "- U25 HMC1002 (X & Y axes) + U27 HMC1001 (Z axis):\n  Honeywell AMR Wheatstone bridges powered at +5V.\n  Typical sensitivity: S = 3.2 mV/V/G -> 16.0 mV/G @ 5V.\n- U26 LM324NSR Differential Instrumentation Stage:\n  R_in = 4.99 kOhm (R73..76, R88/89), R_f = 360 kOhm\n  Differential Gain: G = 360k / 4.99k = 72.14 V/V\n  Low-pass corner: C_f = 1 nF -> fc = 1/(2*pi*360k*1n) = 442 Hz\n  Mid-supply bias: Vref = 2.500 V (from U29 LM324 follower).\n- Total front-end sensitivity: ~1.154 V/Gauss (11.54 mV/uT)."
+		(exclude_from_sim no)
+		(at 297 21 0)
+		(effects
+			(font
+				(size 1.08 1.08)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "8181688b-9234-5df0-b0bd-27aaa7b7e91a")
+	)
+	(polyline
+		(pts
+			(xy 294 92) (xy 406 92) (xy 406 168) (xy 294 168) (xy 294 92)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 165 55 40 1)
+		)
+		(uuid "27b38cb8-de1e-50a4-90a4-d24165312916")
+	)
+	(text "2. 8 V SET/RESET CHOPPING & OFFSET CANCELLATION"
+		(exclude_from_sim no)
+		(at 297 94 0)
+		(effects
+			(font
+				(size 1.28 1.28)
+				(bold yes)
+				(color 145 40 30 1)
+			)
+			(justify left top)
+		)
+		(uuid "12986717-0f10-5991-b16d-cf891941857f")
+	)
+	(text "- U5 & U6 MT3608 Boost Converters (+5V -> +8.04 V):\n  Vout = 0.6 V * (1 + 12.4k / 1.0k) = 8.04 V\n  Charges C95/C97 (10 uF/25V) via 100 Ohm current-limit R90/R92.\n- U32 UCC27524A Dual Non-Inverting Gate Driver:\n  Translates 3.3V STM32 GPIOs to 8V gate drive for T3/T4 (IRF7105):\n  - PD11 (SRI_IN)  -> U32 INA -> GATE_T3 -> HMC1002 (X/Y) S/R strap\n  - PC6  (SRI_IN2) -> U32 INB -> GATE_T4 -> HMC1001 (Z)   S/R strap\n- Firmware Chopping Algorithm (hmc100x_mag.cpp):\n  Pulse SET -> settle 2 ms -> read V_SET\n  Pulse RESET -> settle 2 ms -> read V_RESET\n  V_B = (V_SET - V_RESET) / 2 -> cancels bridge & LM324 DC offset!"
+		(exclude_from_sim no)
+		(at 297 99 0)
+		(effects
+			(font
+				(size 1.08 1.08)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "8e110459-2bcb-5e5a-9cd7-dcf144c0f4ec")
+	)
+	(polyline
+		(pts
+			(xy 294 172) (xy 406 172) (xy 406 246) (xy 294 246) (xy 294 172)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 80 145 1)
+		)
+		(uuid "e3316df9-dbd8-55dc-9a40-ddf6ae130bdf")
+	)
+	(text "3. U28 ADS1257 24-BIT ADC & SPI5 INTERFACE"
+		(exclude_from_sim no)
+		(at 297 174 0)
+		(effects
+			(font
+				(size 1.28 1.28)
+				(bold yes)
+				(color 25 65 130 1)
+			)
+			(justify left top)
+		)
+		(uuid "c91a1f75-8a46-5484-898d-dea2f473aa91")
+	)
+	(text "- Analog Inputs (Differential against AIN3 = Vref = 2.500 V):\n  AIN0 = X-axis, AIN1 = Y-axis, AIN2 = Z-axis (R69..72 = 301 Ohm).\n- Reference: REFP = REF_2V5 (2.500 V from U24 REF5025, <= 2.6 V max).\n- Input Buffer: BUFEN = 0 (unbuffered) + SELFOCAL at initialization.\n- Digital Interface (SPI5, 50 Ohm series damping R81..R86):\n  PE12 = SCLK | PE13 = MISO | PE14 = MOSI | PE11 = CS\n  PE9  = MAG_INT (active-low DRDY) | PE10 = 7.68 MHz (TIM1_CH2N).\n- Calibration: Final scale/matrix offsets overridable in firmware."
+		(exclude_from_sim no)
+		(at 297 179 0)
+		(effects
+			(font
+				(size 1.08 1.08)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "332d7363-f295-5ff4-a185-a749ed239f91")
 	)
 )

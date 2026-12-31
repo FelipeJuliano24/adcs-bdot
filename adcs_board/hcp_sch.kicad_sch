@@ -5,11 +5,12 @@
 	(uuid "c6020191-edd5-4797-a800-c422c1875300")
 	(paper "A4")
 	(title_block
-		(title "Atitude determination and control system")
-		(date "2025-03-14")
-		(rev "1.0")
-		(company "SpaceLab - Federal University of Santa catarina")
+		(title "ADCS Rev. 2 - Magnetorquer H-Bridges & Current Sense")
+		(date "2026-12-31")
+		(rev "2.0")
+		(company "SpaceLab - Federal University of Santa Catarina")
 		(comment 1 "Eng. Felipe Juliano - felipecostajuliano@live.com")
+		(comment 2 "U30 (X) + U31 (Y/Z) DRV8833RTYR | U2/U3/U4 TMCS1101A3B")
 	)
 	(lib_symbols
 		(symbol "DRV8833RTYR_1"
@@ -2510,7 +2511,7 @@
 		)
 		(uuid "1f2ef01c-2518-4dd3-917b-c242be2151f6")
 	)
-	(text "HAL CURRENT SENSING"
+	(text "HALL CURRENT SENSING (U2/U3/U4) & COIL LEDs"
 		(exclude_from_sim no)
 		(at 209.042 19.304 0)
 		(effects
@@ -3628,7 +3629,7 @@
 		(uuid "eeaf7ed8-cffa-4b2e-82af-89209ebc4f29")
 	)
 	(hierarchical_label "currentcoily"
-		(shape input)
+		(shape output)
 		(at 267.97 82.55 0)
 		(effects
 			(font
@@ -3705,7 +3706,7 @@
 		(uuid "78df69cf-3536-454f-8f82-b5b2fcd2db13")
 	)
 	(hierarchical_label "nfaultu7"
-		(shape input)
+		(shape output)
 		(at 39.37 60.96 180)
 		(effects
 			(font
@@ -3716,7 +3717,7 @@
 		(uuid "8575d7f3-df64-4c37-bbd2-eb00348da0f7")
 	)
 	(hierarchical_label "aout1u7"
-		(shape input)
+		(shape output)
 		(at 210.82 54.61 180)
 		(effects
 			(font
@@ -3727,7 +3728,7 @@
 		(uuid "8c39db7f-7950-44ba-897d-b2573021dce4")
 	)
 	(hierarchical_label "currentcoilz"
-		(shape input)
+		(shape output)
 		(at 267.97 115.57 0)
 		(effects
 			(font
@@ -3738,7 +3739,7 @@
 		(uuid "9500b2eb-4d35-42aa-8024-4fafa79aa874")
 	)
 	(hierarchical_label "bout1u8"
-		(shape input)
+		(shape output)
 		(at 207.01 120.65 180)
 		(effects
 			(font
@@ -3749,7 +3750,7 @@
 		(uuid "9b29eba6-d854-41ae-be76-fa720bca5d52")
 	)
 	(hierarchical_label "bout2u8"
-		(shape input)
+		(shape output)
 		(at 39.37 96.52 180)
 		(effects
 			(font
@@ -3771,7 +3772,7 @@
 		(uuid "b2209f49-4e86-43a0-ac98-a40137da7fe2")
 	)
 	(hierarchical_label "nfaultu8"
-		(shape input)
+		(shape output)
 		(at 39.37 104.14 180)
 		(effects
 			(font
@@ -3782,7 +3783,7 @@
 		(uuid "b4e05146-5af6-43e9-8d8d-9cd54c594f87")
 	)
 	(hierarchical_label "aout1u8"
-		(shape input)
+		(shape output)
 		(at 208.28 87.63 180)
 		(effects
 			(font
@@ -3793,7 +3794,7 @@
 		(uuid "c3278466-6050-42a6-a10c-0f138c56ce20")
 	)
 	(hierarchical_label "bout2u7"
-		(shape input)
+		(shape output)
 		(at 39.37 53.34 180)
 		(effects
 			(font
@@ -3815,7 +3816,7 @@
 		(uuid "ca296860-2f80-4365-8873-a53de5947797")
 	)
 	(hierarchical_label "bout1u7"
-		(shape input)
+		(shape output)
 		(at 39.37 58.42 180)
 		(effects
 			(font
@@ -3826,7 +3827,7 @@
 		(uuid "d5fdf323-3895-467f-80bc-40f70de615db")
 	)
 	(hierarchical_label "aout2u8"
-		(shape input)
+		(shape output)
 		(at 39.37 93.98 180)
 		(effects
 			(font
@@ -3848,7 +3849,7 @@
 		(uuid "e6d3ae5d-7054-447f-97d9-d3f4fa81b79f")
 	)
 	(hierarchical_label "aout2u7"
-		(shape input)
+		(shape output)
 		(at 39.37 50.8 180)
 		(effects
 			(font
@@ -3870,7 +3871,7 @@
 		(uuid "ecd6d781-9493-423f-8659-656932d0ac80")
 	)
 	(hierarchical_label "currentcoilx"
-		(shape input)
+		(shape output)
 		(at 267.97 49.53 0)
 		(effects
 			(font
@@ -8278,5 +8279,136 @@
 				)
 			)
 		)
+	)
+	(polyline
+		(pts
+			(xy 20 25) (xy 167 25) (xy 167 82) (xy 20 82) (xy 20 25)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 165 45 45 1)
+		)
+		(uuid "faf9714d-e24e-5ac0-8d51-b9d563875713")
+	)
+	(text "U30: X-AXIS H-BRIDGE (Bridge A = PA0/PA1 TIM2_CH1/2 | Bridge B = Spare NC)"
+		(exclude_from_sim no)
+		(at 22 26.5 0)
+		(effects
+			(font
+				(size 1.15 1.15)
+				(bold yes)
+				(color 150 35 35 1)
+			)
+			(justify left top)
+		)
+		(uuid "02ded96c-859e-579d-8657-afee598421bd")
+	)
+	(polyline
+		(pts
+			(xy 20 83.5) (xy 167 83.5) (xy 167 125.5) (xy 20 125.5) (xy 20 83.5)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 165 45 45 1)
+		)
+		(uuid "fa80573f-e2d2-50b7-bbc1-7d661478616e")
+	)
+	(text "U31: Y & Z-AXIS H-BRIDGE (Bridge A = Y PD14/15 | Bridge B = Z PD12/13 TIM4)"
+		(exclude_from_sim no)
+		(at 22 84.5 0)
+		(effects
+			(font
+				(size 1.15 1.15)
+				(bold yes)
+				(color 150 35 35 1)
+			)
+			(justify left top)
+		)
+		(uuid "3ffa2b8b-cb38-5c00-8293-16b9095addeb")
+	)
+	(polyline
+		(pts
+			(xy 20 127) (xy 167 127) (xy 167 152) (xy 20 152) (xy 20 127)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 30 85 145 1)
+		)
+		(uuid "f71065fb-6776-5bee-8126-356172838042")
+	)
+	(text "nFAULT PULL-UPS (R101/R102), DECOUPLING (C123..125) & nSLEEP PULL-DOWNS (R107/R108)"
+		(exclude_from_sim no)
+		(at 22 128.2 0)
+		(effects
+			(font
+				(size 1.06 1.06)
+				(bold yes)
+				(color 25 70 130 1)
+			)
+			(justify left top)
+		)
+		(uuid "9636bb1c-b1e1-5976-a409-b91c3d418e2e")
+	)
+	(polyline
+		(pts
+			(xy 170 15) (xy 282 15) (xy 282 132) (xy 170 132) (xy 170 15)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 25 110 105 1)
+		)
+		(uuid "5591e79b-38ae-5887-9110-b8fec1b22693")
+	)
+	(text "TMCS1101A3B Bidirectional Hall Sensors:\n- Sensitivity: 200 mV/A, Vzero = 0.5*VDDA = 1.65 V\n- U2 -> currentcoilx -> STM32 PC5 (ADC1_IN15)\n- U3 -> currentcoily -> STM32 PB0 (ADC1_IN8)\n- U4 -> currentcoilz -> STM32 PC4 (ADC1_IN14)"
+		(exclude_from_sim no)
+		(at 172 135 0)
+		(effects
+			(font
+				(size 1.06 1.06)
+				(color 20 85 80 1)
+			)
+			(justify left top)
+		)
+		(uuid "e6cc44dd-84c7-55be-8313-9ffed04ea710")
+	)
+	(polyline
+		(pts
+			(xy 20 160) (xy 172 160) (xy 172 194) (xy 20 194) (xy 20 160)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+			(color 65 80 110 1)
+		)
+		(uuid "9d4ecf1d-5ba5-5b45-ad0b-dfbb7f5a0819")
+	)
+	(text "DRV8833RTYR & FDIR DESIGN NOTES (TI SLVSAR1E)"
+		(exclude_from_sim no)
+		(at 22 161.5 0)
+		(effects
+			(font
+				(size 1.18 1.18)
+				(bold yes)
+				(color 40 60 100 1)
+			)
+			(justify left top)
+		)
+		(uuid "520acabc-6e60-54aa-b6f2-c8517d6d338c")
+	)
+	(text "- Modulation: 20 kHz Slow-Decay (Drive/Brake) PWM (TIM2 & TIM4 @ 76.8 MHz -> ARR=3839).\n- Reset Safety: R107/R108 (10k pull-downs) hold U30/U31 in Hi-Z Sleep (< 2.5 uA) during MCU reset.\n- Charge Pump: C103/C104 (10nF) between VCP and VM (+5V); C105/C106 (2.2uF) on VINT.\n- Wake Time: Firmware waits tWAKE = 2 ms (> 1 ms max) after asserting nSLEEP HIGH before PWM.\n- FDIR: Hardware nFAULT (PD8/PD9, R101/R102 10k PU) + SW OCP (> 1.2 A) + Open-Coil detection."
+		(exclude_from_sim no)
+		(at 22 165.8 0)
+		(effects
+			(font
+				(size 1.02 1.02)
+				(color 35 45 65 1)
+			)
+			(justify left top)
+		)
+		(uuid "adc6b9da-f1ac-5082-9d1a-74ea76ceecc5")
 	)
 )
