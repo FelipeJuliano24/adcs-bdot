@@ -5,6 +5,9 @@ on:
     branches: [dev_hardware]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   erc-drc:
     runs-on: ubuntu-latest
@@ -15,7 +18,7 @@ jobs:
       - name: Run Official KiCad 9.0 ERC, PDF Export, Zone Refill & Parity DRC
         run: |
           set +e
-          mkdir -p out_kicad && chmod -R a+rwX out_kicad adcs_board
+          mkdir -p out_kicad docs && chmod -R a+rwX out_kicad docs adcs_board
 
           KICAD_VER=$(docker run --rm kicad/kicad:9.0 kicad-cli --version 2>&1 | tail -n 1)
 
@@ -28,10 +31,11 @@ jobs:
 
           docker run --rm -v "$PWD:/work" -w /work/adcs_board kicad/kicad:9.0 \
             kicad-cli sch export pdf \
-              --output /work/out_kicad/adcs_board_schematic.pdf \
+              --output /work/docs/adcs_board_schematic.pdf \
               adcs_board.kicad_sch
+          cp docs/adcs_board_schematic.pdf out_kicad/adcs_board_schematic.pdf
 
-          # Refill all 16 zones in-place on the runner's working copy so DRC tests full copper pours + schematic parity!
+          # Refill all 16 zones in-place on the runner so --schematic-parity matches adcs_board.kicad_sch!
           docker run --rm -v "$PWD:/work" -w /work/adcs_board kicad/kicad:9.0 \
             python3 -c '
           import pcbnew
@@ -48,6 +52,7 @@ jobs:
               --output /work/out_kicad/drc-report.json \
               adcs_board.kicad_pcb
           DRC_RC=$?
+          git checkout -- adcs_board/adcs_board.kicad_pcb
 
           python3 - "$KICAD_VER" "$ERC_RC" "$DRC_RC" <<'PY'
           import json, os, pathlib, sys
@@ -77,8 +82,6 @@ jobs:
           summary.append(f"## Schematic ERC: {len(erc_errs)} errors, {len(erc_warns)} warnings")
           if erc_errs:
               emit("error", "ERC_ERRORS", " || ".join(ln for _, ln in erc_errs[:10]))
-              for _, ln in erc_errs:
-                  summary.append(f"- **ERROR:** `{ln}`")
 
           drc = json.loads((out_dir / "drc-report.json").read_text())
           viols = drc.get("violations", [])
@@ -92,25 +95,29 @@ jobs:
           summary.append("")
           summary.append(f"## PCB DRC (16 zones refilled): {len(drc_errs)} errors, {len(unconn)} unconnected, {len(parity)} schematic parity, {len(drc_warns)} warnings")
           if drc_errs:
-              emit("error", "DRC_ERRORS", " || ".join(f"{v.get('type')}: {v.get('description')} [{'; '.join(it.get('description','') for it in v.get('items',[]))}]" for v in drc_errs[:10]))
-              for v in drc_errs:
-                  summary.append(f"- **ERROR:** `{v.get('type')}: {v.get('description')}`")
+              emit("error", "DRC_ERRORS", " || ".join(f"{v.get('type')}: {v.get('description')}" for v in drc_errs[:10]))
           if unconn:
-              emit("error", "DRC_UNCONNECTED", " || ".join(f"{u.get('description')} [{'; '.join(it.get('description','') for it in u.get('items',[]))}]" for u in unconn[:10]))
-              for u in unconn:
-                  summary.append(f"- **UNCONNECTED:** `{u.get('description')}`")
+              emit("error", "DRC_UNCONNECTED", " || ".join(f"{u.get('description')}" for u in unconn[:10]))
           if parity:
-              emit("error", "SCHEMATIC_PARITY", " || ".join(f"{p.get('type')}: {p.get('description')} [{'; '.join(it.get('description','') for it in p.get('items',[]))}]" for p in parity[:10]))
-              for p in parity:
-                  summary.append(f"- **PARITY:** `{p.get('type')}: {p.get('description')}`")
+              emit("error", "SCHEMATIC_PARITY", " || ".join(f"{p.get('type')}: {p.get('description')}" for p in parity[:10]))
 
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write("\n".join(summary) + "\n")
 
-          # Fail CI if ANY ERC error, DRC error, unconnected item, or schematic parity mismatch exists!
           if erc_errs or drc_errs or unconn or parity:
               sys.exit(1)
           PY
+
+      - name: Commit updated schematic PDF to dev_hardware
+        if: success()
+        run: |
+          git config user.name "Felipe Juliano"
+          git config user.email "colkiese171@gmail.com"
+          git add docs/adcs_board_schematic.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(hardware): update official KiCad 9 schematic PDF [skip ci]"
+            git push origin HEAD:dev_hardware
+          fi
 
       - name: Upload ERC/DRC Reports & Schematic PDF
         uses: actions/upload-artifact@v4
