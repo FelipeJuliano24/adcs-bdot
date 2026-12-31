@@ -18,7 +18,7 @@
 #include "../reaction_wheels/rw_i2c.h"
 #include "../../rtems/queues/queues.h"
 #include "../../rtems/tasks/attitude_determination_task.h"
-#include "../../rtems/tasks/bdot_task.h"
+#include "../../rtems/tasks/control_task.h"
 #include "../../rtems/tasks/orbit_prediction_task.h"
 #include "../../rtems/tasks/watchdogtask.h"
 

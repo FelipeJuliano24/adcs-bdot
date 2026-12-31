@@ -1,5 +1,5 @@
-#ifndef BDOT_TASK_H
-#define BDOT_TASK_H
+#ifndef CONTROL_TASK_H
+#define CONTROL_TASK_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -14,17 +14,18 @@ extern "C" {
 #endif
 
 /*
- * ADCS 10 Hz control-loop task entry point.
- * Runs B-dot detumbling, RW rate damping + magnetic momentum dumping, or
- * manual RW test according to the active adcs_mode_t, and publishes a
- * thread-safe telemetry snapshot for housekeeping_task.
+ * ADCS 10 Hz attitude-control task entry point (CTRL).
+ * Runs B-dot detumbling, automatic post-detumble transition, 3-axis RW rate
+ * damping / Inertial / Nadir / Sun pointing + magnetic momentum dumping, or
+ * manual RW test according to the active adcs_mode_t, and publishes thread-safe
+ * telemetry snapshots for housekeeping_task.
  */
-rtems_task bdot_task(rtems_task_argument argument);
+rtems_task control_task(rtems_task_argument argument);
 
 /*
  * Board integration points.
  *
- * bdot_task.cpp supplies weak, safe defaults.  The board-specific
+ * control_task.cpp supplies weak, safe defaults.  The board-specific
  * magnetometer (hmc100x_mag.cpp) and magnetic-torquer (drv8833_mtq.cpp)
  * drivers provide strong overrides of these functions.  Magnetic field is
  * expressed in tesla and dipole command in A*m^2.
@@ -70,8 +71,8 @@ bool adcs_compute_momentum_dump_dipole(
 
 /*
  * Thread-safe snapshot of the latest ADCS control and sensor state,
- * updated at 10 Hz by bdot_task and collected by housekeeping_task /
- * on-demand telemetry (bdot_task never sends CSP packets directly).
+ * updated at 10 Hz by control_task and collected by housekeeping_task /
+ * on-demand telemetry (control_task never sends CSP packets directly).
  */
 typedef struct {
     uint8_t status;
@@ -112,7 +113,7 @@ void adcs_get_pointing_snapshot(adcs_pointing_snapshot_t *out);
 void adcs_control_reset(void);
 
 /*
- * Pure 10 Hz control-law & mode-transition step used directly by bdot_task
+ * Pure 10 Hz control-law & mode-transition step used directly by control_task
  * and by host 6-DOF closed-loop tests.
  */
 void adcs_control_step_once(
@@ -131,4 +132,4 @@ void adcs_control_step_once(
 }
 #endif
 
-#endif /* BDOT_TASK_H */
+#endif /* CONTROL_TASK_H */

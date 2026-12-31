@@ -10,7 +10,7 @@ if(NOT CMAKE_TOOLCHAIN_FILE)
         CACHE FILEPATH "CMake toolchain file")
 endif()
 
-project(adcs_bdot C CXX ASM)
+project(adcs C CXX ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
@@ -94,7 +94,7 @@ add_executable(app
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/queues/queue.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/attitude_determination_task.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/bdot_task.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/control_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/housekeeping_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/orbit_prediction_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/tasks/tm_tc_task.cpp

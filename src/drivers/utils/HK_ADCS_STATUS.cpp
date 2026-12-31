@@ -10,7 +10,7 @@ uint8_t get_status(void) {
     float y = 0.0f;
     float z = 0.0f;
 
-    /* Usa o cache atualizado em 10 Hz pela bdot_task (evita leituras I2C redundantes). */
+    /* Usa o cache atualizado em 10 Hz pela control_task (evita leituras I2C redundantes). */
     if (!gyro_a3g4250d_get_last_dps(&x, &y, &z)) {
         return 0xFF;   /* erro de comunicação ou sensor indisponível */
     }

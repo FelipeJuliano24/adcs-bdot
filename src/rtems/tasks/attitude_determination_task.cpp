@@ -3,20 +3,20 @@
  *
  * Copyright (C) 2026, SpaceLab.
  *
- * This file is part of ACS B-DOT.
+ * This file is part of ADCS.
  *
- * ACS B-DOT is free software: you can redistribute it and/or modify
+ * ADCS is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * ACS B-DOT is distributed in the hope that it will be useful,
+ * ADCS is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with ACS B-DOT. If not, see <http://www.gnu.org/licenses/>.
+ * along with ADCS. If not, see <http://www.gnu.org/licenses/>.
  *
  */
 
@@ -380,7 +380,7 @@ extern "C" rtems_task attitude_determination_task(rtems_task_argument argument)
         css_sample_t css = {};
         const bool css_ok = css_get_last(&css);
 
-        /* Consume fresh quiet-window Gyro + Magnetometer caches from bdot_task. */
+        /* Consume fresh quiet-window Gyro + Magnetometer caches from control_task. */
         float gyro_dps[3] = {0.0f, 0.0f, 0.0f};
         const bool gyro_ok = gyro_a3g4250d_get_last_dps(
             &gyro_dps[0], &gyro_dps[1], &gyro_dps[2]);

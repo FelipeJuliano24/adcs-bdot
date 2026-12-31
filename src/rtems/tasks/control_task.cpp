@@ -1,4 +1,4 @@
-#include "bdot_task.h"
+#include "control_task.h"
 
 #include <cmath>
 #include <cstring>
@@ -1106,7 +1106,7 @@ extern "C" void adcs_control_step_once(
     rtems_interrupt_enable(level);
 }
 
-extern "C" rtems_task bdot_task(rtems_task_argument argument)
+extern "C" rtems_task control_task(rtems_task_argument argument)
 {
     (void) argument;
 
@@ -1128,7 +1128,7 @@ extern "C" rtems_task bdot_task(rtems_task_argument argument)
 
     while (true) {
         const rtems_interval cycle_start_tick = rtems_clock_get_ticks_since_boot();
-        watchdog_register_heartbeat(WDOG_TASK_BDOT);
+        watchdog_register_heartbeat(WDOG_TASK_CTRL);
 
         /*
          * Check DRV8833 nFAULT and TMCS1101 coil currents while coils from the

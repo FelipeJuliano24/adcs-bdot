@@ -3,20 +3,20 @@
  *
  * Copyright (C) 2026, SpaceLab.
  *
- * This file is part of ACS B-DOT.
+ * This file is part of ADCS.
  *
- * ACS B-DOT is free software: you can redistribute it and/or modify
+ * ADCS is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * ACS B-DOT is distributed in the hope that it will be useful,
+ * ADCS is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with ACS B-DOT. If not, see <http://www.gnu.org/licenses/>.
+ * along with ADCS. If not, see <http://www.gnu.org/licenses/>.
  *
  */
 
@@ -31,7 +31,7 @@
 
 #include "../../board/adcs_v2_pinout.h"
 #include "../../board/stm32f411_clock.h"
-#include "../../rtems/tasks/bdot_task.h"
+#include "../../rtems/tasks/control_task.h"
 #include "../stm32f411_adc.h"
 
 namespace {
@@ -684,7 +684,7 @@ extern "C" void drv8833_mtq_clear_faults(void)
     open_coil_counter[2] = 0U;
 }
 
-/* Strong override of the weak B-dot actuator board hook in bdot_task.cpp. */
+/* Strong override of the weak B-dot actuator board hook in control_task.cpp. */
 extern "C" void bdot_set_magnetic_dipole_am2(float mx, float my, float mz)
 {
     drv8833_mtq_set_dipole_am2(mx, my, mz);

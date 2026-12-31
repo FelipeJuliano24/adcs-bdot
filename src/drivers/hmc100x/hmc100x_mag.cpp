@@ -3,20 +3,20 @@
  *
  * Copyright (C) 2026, SpaceLab.
  *
- * This file is part of ACS B-DOT.
+ * This file is part of ADCS.
  *
- * ACS B-DOT is free software: you can redistribute it and/or modify
+ * ADCS is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * ACS B-DOT is distributed in the hope that it will be useful,
+ * ADCS is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with ACS B-DOT. If not, see <http://www.gnu.org/licenses/>.
+ * along with ADCS. If not, see <http://www.gnu.org/licenses/>.
  *
  */
 
@@ -31,7 +31,7 @@
 #include <rtems.h>
 
 #include "../../board/adcs_v2_pinout.h"
-#include "../../rtems/tasks/bdot_task.h"
+#include "../../rtems/tasks/control_task.h"
 #include "../ads1257/ads1257.h"
 
 namespace {
@@ -289,7 +289,7 @@ extern "C" bool hmc100x_mag_is_healthy(void)
     return mag_healthy;
 }
 
-/* Strong override of the weak B-dot magnetometer board hook in bdot_task.cpp. */
+/* Strong override of the weak B-dot magnetometer board hook in control_task.cpp. */
 extern "C" bool bdot_read_magnetic_field_tesla(float *bx, float *by, float *bz)
 {
     return hmc100x_mag_read_tesla(bx, by, bz);

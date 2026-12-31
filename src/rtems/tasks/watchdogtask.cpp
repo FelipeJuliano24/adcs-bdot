@@ -3,20 +3,20 @@
  *
  * Copyright (C) 2026, SpaceLab.
  *
- * This file is part of ACS B-DOT.
+ * This file is part of ADCS.
  *
- * ACS B-DOT is free software: you can redistribute it and/or modify
+ * ADCS is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * ACS B-DOT is distributed in the hope that it will be useful,
+ * ADCS is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with ACS B-DOT. If not, see <http://www.gnu.org/licenses/>.
+ * along with ADCS. If not, see <http://www.gnu.org/licenses/>.
  *
  */
 
@@ -42,7 +42,7 @@
 
 #include "watchdogtask.h"
 
-#include "bdot_task.h"
+#include "control_task.h"
 #include "../../drivers/utils/adcs.h"
 #include "../../drivers/drv8833/drv8833_mtq.h"
 #include "../../drivers/reaction_wheels/rw_i2c.h"
@@ -80,7 +80,7 @@ constexpr uint32_t RCC_CSR_RESET_FLAGS_MASK = 0xFE000000UL;
 /* Supervisor loop period and per-task liveness deadlines (milliseconds). */
 constexpr uint32_t WATCHDOG_PERIOD_MS = 500U;
 constexpr uint32_t TASK_DEADLINE_MS[WDOG_TASK_COUNT] = {
-    1500U, /* WDOG_TASK_BDOT: 100 ms nominal period (15x margin) */
+    1500U, /* WDOG_TASK_CTRL: 100 ms nominal ADCS control period (15x margin) */
     2000U, /* WDOG_TASK_TMTC: 10 ms poll / 100 ms TX timeout */
     2000U, /* WDOG_TASK_HKEP: 100 ms base step */
     5000U, /* WDOG_TASK_ORBT: 1 s orbit/IGRF propagation step */

@@ -3,20 +3,20 @@
  *
  * Copyright (C) 2026, SpaceLab.
  *
- * This file is part of ACS B-DOT.
+ * This file is part of ADCS.
  *
- * ACS B-DOT is free software: you can redistribute it and/or modify
+ * ADCS is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * ACS B-DOT is distributed in the hope that it will be useful,
+ * ADCS is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with ACS B-DOT. If not, see <http://www.gnu.org/licenses/>.
+ * along with ADCS. If not, see <http://www.gnu.org/licenses/>.
  *
  */
 
@@ -42,7 +42,7 @@
 #include "orbit_prediction_task.h"
 #include "../../drivers/sun_sensor/coarse_sun_sensor.h"
 
-/* RTEMS event sent by bdot_task after quiet-window Gyro+Mag acquisition. */
+/* RTEMS event sent by control_task after quiet-window Gyro+Mag acquisition. */
 #define ADET_EVENT_NEW_SENSORS          RTEMS_EVENT_2
 
 /* Attitude estimator status codes (also reported in ADCS_TM_ATTITUDE). */
@@ -89,7 +89,7 @@ typedef struct {
 /* RTEMS task entry point (Priority 11, synchronized to 10 Hz sensor cycle). */
 rtems_task attitude_determination_task(rtems_task_argument argument);
 
-/* Registers the created RTEMS task ID so bdot_task can wake ADET via event. */
+/* Registers the created RTEMS task ID so control_task can wake ADET via event. */
 void attitude_determination_set_task_id(rtems_id task_id);
 
 /* Signals ADET that fresh quiet-window Gyro + Magnetometer samples are ready. */
@@ -112,7 +112,7 @@ bool attitude_determination_step_once(
     const css_sample_t *css_sample,
     const orbit_reference_t *orbit_ref);
 
-/* Thread-safe accessors consumed by bdot_task and adcs_telemetry. */
+/* Thread-safe accessors consumed by control_task and adcs_telemetry. */
 bool attitude_determination_get_estimate(attitude_estimate_t *out);
 bool attitude_determination_is_converged(void);
 bool attitude_determination_is_healthy(void);

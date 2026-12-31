@@ -25,7 +25,7 @@
 /* ========================================================= */
 
 #include "tasks/attitude_determination_task.h"
-#include "tasks/bdot_task.h"
+#include "tasks/control_task.h"
 #include "tasks/housekeeping_task.h"
 #include "tasks/orbit_prediction_task.h"
 #include "tasks/tm_tc_task.h"
@@ -39,13 +39,13 @@
 extern "C" rtems_task Init(rtems_task_argument argument) {
     (void) argument;
 
-    rtems_id bdot_task_id;
+    rtems_id control_task_id;
     rtems_id attitude_task_id;
     rtems_id housekeeping_task_id;
     rtems_id orbit_prediction_task_id;
     rtems_id tm_tc_task_id;
     rtems_id watchdog_task_id;
-    rtems_name bdot_task_name = rtems_build_name('B', 'D', 'O', 'T');
+    rtems_name control_task_name = rtems_build_name('C', 'T', 'R', 'L');
     rtems_name attitude_task_name = rtems_build_name('A', 'D', 'E', 'T');
     rtems_name housekeeping_task_name = rtems_build_name('H', 'K', 'E', 'P');
     rtems_name orbit_prediction_task_name = rtems_build_name('O', 'R', 'B', 'T');
@@ -89,7 +89,7 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
     }
 
     if (hmc100x_mag_init() != 0) {
-        ADCS_LOG("Aviso: HMC100x/ADS1257 (SPI5) indisponivel; B-dot aguardara recuperacao.\n");
+        ADCS_LOG("Aviso: HMC100x/ADS1257 (SPI5) indisponivel; controle aguardara recuperacao.\n");
     }
 
     if (css_init() != 0) {
@@ -119,24 +119,26 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
                  rtems_status_text(status));
     }
 
-    /* 7b. Criação da tarefa do loop de controle 10 Hz (B-dot / Apontamento RW). */
+    /* 7b. Criação da tarefa do loop de controle ADCS 10 Hz (Detumbling / Apontamento). */
     status = rtems_task_create(
-        bdot_task_name,
+        control_task_name,
         10,                                 /* Prioridade (1 = mais alta) */
         RTEMS_MINIMUM_STACK_SIZE * 2,       /* Tamanho da pilha em RAM */
         RTEMS_DEFAULT_MODES,                /* Preempção habilitada por padrão */
         RTEMS_DEFAULT_ATTRIBUTES,           /* Tarefa local clássica */
-        &bdot_task_id
+        &control_task_id
     );
 
     if (status != RTEMS_SUCCESSFUL) {
-        ADCS_LOG("Erro Crítico: Falha ao criar a tarefa B-dot (%s)\n", rtems_status_text(status));
+        ADCS_LOG("Erro Crítico: Falha ao criar a tarefa de controle ADCS (%s)\n",
+                 rtems_status_text(status));
         rtems_task_delete(RTEMS_SELF);
     }
 
-    status = rtems_task_start(bdot_task_id, bdot_task, 0);
+    status = rtems_task_start(control_task_id, control_task, 0);
     if (status != RTEMS_SUCCESSFUL) {
-        ADCS_LOG("Erro Crítico: Falha ao iniciar a tarefa B-dot (%s)\n", rtems_status_text(status));
+        ADCS_LOG("Erro Crítico: Falha ao iniciar a tarefa de controle ADCS (%s)\n",
+                 rtems_status_text(status));
     }
 
     /* 8. Criação da task de propagação orbital para o estado de housekeeping. */
