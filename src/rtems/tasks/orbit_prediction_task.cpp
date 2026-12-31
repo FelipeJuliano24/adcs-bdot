@@ -4,16 +4,25 @@
 #include <cstring>
 
 #include "watchdogtask.h"
+#include "../../adcs/igrf14.h"
 
 extern "C" {
 #include <predict/predict.h>
+#include <predict/sun.h>
+#include <predict/unsorted.h>
 }
 
 namespace {
 
-constexpr rtems_interval ORBIT_PREDICTION_PERIOD_SECONDS = 30U;
+/* 1 Hz propagation keeps ECI Sun/IGRF-14/LVLH vectors within < 0.06 deg in LEO. */
+#ifndef ORBIT_PREDICTION_PERIOD_SECONDS
+#define ORBIT_PREDICTION_PERIOD_SECONDS 1U
+#endif
+
 constexpr uint32_t MINIMUM_VALID_UTC_YEAR = 2020U;
 constexpr double RADIANS_TO_DEGREES = 57.2957795130823208768;
+constexpr double UNIX_EPOCH_2025_0_S = 1735689600.0; /* 2025-01-01T00:00:00Z */
+constexpr double SECONDS_PER_JULIAN_YEAR = 365.25 * 86400.0;
 
 /*
  * Supply the mission TLE through the CMake cache variables
@@ -70,6 +79,7 @@ constexpr geo_point_t BRAZIL_GEOFENCE[] = {
 
 rtems_id location_lock = RTEMS_ID_NONE;
 location_t latest_location = { 0.0f, 0.0f, ORBIT_PREDICTION_STATUS_UNAVAILABLE };
+orbit_reference_t latest_reference = {};
 
 tle_slot_t tle_slots[2] = {};
 uint8_t active_tle_slot = 0U;
@@ -114,6 +124,17 @@ bool current_unix_time(uint64_t *timestamp)
     }
 
     return orbit_rtems_tod_to_unix(&tod, timestamp);
+}
+
+void publish_invalid_locked(uint8_t status)
+{
+    latest_location.latitude_degrees = 0.0f;
+    latest_location.longitude_degrees = 0.0f;
+    latest_location.status = status;
+
+    std::memset(&latest_reference, 0, sizeof(latest_reference));
+    latest_reference.valid = false;
+    latest_reference.status = status;
 }
 
 void publish_location_locked(
@@ -385,6 +406,24 @@ extern "C" bool orbit_prediction_get_latest(
         *status == ORBIT_PREDICTION_STATUS_INSIDE_BRAZIL;
 }
 
+extern "C" bool orbit_prediction_get_reference(orbit_reference_t *out)
+{
+    if (!out) {
+        return false;
+    }
+
+    std::memset(out, 0, sizeof(*out));
+    out->status = ORBIT_PREDICTION_STATUS_UNAVAILABLE;
+
+    if (!lock_orbit()) {
+        return false;
+    }
+
+    *out = latest_reference;
+    unlock_orbit();
+    return out->valid;
+}
+
 extern "C" bool orbit_prediction_step_once(void)
 {
     if (!lock_orbit()) {
@@ -393,7 +432,7 @@ extern "C" bool orbit_prediction_step_once(void)
 
     if (!has_valid_tle) {
         was_inside_brazil = false;
-        publish_location_locked(0.0f, 0.0f, ORBIT_PREDICTION_STATUS_INVALID_TLE);
+        publish_invalid_locked(ORBIT_PREDICTION_STATUS_INVALID_TLE);
         unlock_orbit();
         return false;
     }
@@ -401,7 +440,7 @@ extern "C" bool orbit_prediction_step_once(void)
     uint64_t unix_time = 0U;
     if (!current_unix_time(&unix_time)) {
         was_inside_brazil = false;
-        publish_location_locked(0.0f, 0.0f, ORBIT_PREDICTION_STATUS_INVALID_TIME);
+        publish_invalid_locked(ORBIT_PREDICTION_STATUS_INVALID_TIME);
         unlock_orbit();
         return false;
     }
@@ -409,19 +448,23 @@ extern "C" bool orbit_prediction_step_once(void)
     struct predict_position position = {};
     const predict_orbital_elements_t *const elements =
         &tle_slots[active_tle_slot].elements;
+    const predict_julian_date_t julian_utc = julian_from_timestamp(unix_time);
 
     if (predict_orbit(
             elements,
             &position,
-            julian_from_timestamp(unix_time)) != 0 ||
+            julian_utc) != 0 ||
         position.decayed ||
         !std::isfinite(position.latitude) ||
-        !std::isfinite(position.longitude)) {
+        !std::isfinite(position.longitude) ||
+        !std::isfinite(position.position[0]) ||
+        !std::isfinite(position.position[1]) ||
+        !std::isfinite(position.position[2]) ||
+        !std::isfinite(position.velocity[0]) ||
+        !std::isfinite(position.velocity[1]) ||
+        !std::isfinite(position.velocity[2])) {
         was_inside_brazil = false;
-        publish_location_locked(
-            0.0f,
-            0.0f,
-            ORBIT_PREDICTION_STATUS_PROPAGATION_ERROR);
+        publish_invalid_locked(ORBIT_PREDICTION_STATUS_PROPAGATION_ERROR);
         unlock_orbit();
         return false;
     }
@@ -436,9 +479,57 @@ extern "C" bool orbit_prediction_step_once(void)
         ? ORBIT_PREDICTION_STATUS_INSIDE_BRAZIL
         : ORBIT_PREDICTION_STATUS_VALID;
 
+    /* Compute inertial Sun unit vector from satellite to Sun in ECI. */
+    double solar_eci_km[3] = {0.0, 0.0, 0.0};
+    sun_predict(julian_utc, solar_eci_km);
+    const double rel_sun[3] = {
+        solar_eci_km[0] - position.position[0],
+        solar_eci_km[1] - position.position[1],
+        solar_eci_km[2] - position.position[2]
+    };
+    const double rel_sun_norm = std::sqrt(
+        rel_sun[0] * rel_sun[0] +
+        rel_sun[1] * rel_sun[1] +
+        rel_sun[2] * rel_sun[2]);
+
+    float sun_eci_unit[3] = {0.0f, 0.0f, 0.0f};
+    const bool sun_ok = std::isfinite(rel_sun_norm) && rel_sun_norm > 1.0e3;
+    if (sun_ok) {
+        sun_eci_unit[0] = static_cast<float>(rel_sun[0] / rel_sun_norm);
+        sun_eci_unit[1] = static_cast<float>(rel_sun[1] / rel_sun_norm);
+        sun_eci_unit[2] = static_cast<float>(rel_sun[2] / rel_sun_norm);
+    }
+
+    /* Compute official IGRF-14 (2025.0 + SV) geomagnetic field in ECI (Tesla). */
+    const double gmst_rad = ThetaG_JD(julian_utc);
+    const double decimal_year = IGRF14_EPOCH_YEAR +
+        (static_cast<double>(unix_time) - UNIX_EPOCH_2025_0_S) /
+            SECONDS_PER_JULIAN_YEAR;
+    float b_eci_tesla[3] = {0.0f, 0.0f, 0.0f};
+    const bool igrf_ok = igrf14_compute_eci_tesla(
+        position.position,
+        gmst_rad,
+        decimal_year,
+        b_eci_tesla);
+
     const bool entered_brazil = is_now_inside_brazil && !was_inside_brazil;
     was_inside_brazil = is_now_inside_brazil;
     publish_location_locked(latitude_degrees, longitude_degrees, status);
+
+    latest_reference.valid = sun_ok && igrf_ok;
+    latest_reference.eclipsed = (position.eclipsed != 0);
+    latest_reference.status = status;
+    latest_reference.unix_time_s = unix_time;
+    latest_reference.latitude_degrees = latitude_degrees;
+    latest_reference.longitude_degrees = longitude_degrees;
+    latest_reference.altitude_km = static_cast<float>(position.altitude);
+    for (uint8_t axis = 0U; axis < 3U; ++axis) {
+        latest_reference.r_eci_km[axis] = static_cast<float>(position.position[axis]);
+        latest_reference.v_eci_km_s[axis] = static_cast<float>(position.velocity[axis]);
+        latest_reference.sun_eci_unit[axis] = sun_eci_unit[axis];
+        latest_reference.b_eci_tesla[axis] = b_eci_tesla[axis];
+    }
+
     unlock_orbit();
 
     if (entered_brazil) {

@@ -39,6 +39,24 @@ rtems_task orbit_prediction_task(rtems_task_argument argument);
 bool orbit_prediction_step_once(void);
 
 /*
+ * Complete orbital & inertial reference snapshot updated at 1 Hz by
+ * orbit_prediction_task for attitude determination (MEKF) and Nadir/Sun pointing.
+ */
+typedef struct {
+    bool valid;
+    bool eclipsed;
+    uint8_t status;
+    uint64_t unix_time_s;
+    float latitude_degrees;
+    float longitude_degrees;
+    float altitude_km;
+    float r_eci_km[3];
+    float v_eci_km_s[3];
+    float sun_eci_unit[3];
+    float b_eci_tesla[3];
+} orbit_reference_t;
+
+/*
  * Gets the latest sub-satellite latitude/longitude in degrees (WGS-84).
  * Coordinates are zero when the return value is false; status always explains
  * the state if a non-null status pointer is supplied.
@@ -47,6 +65,12 @@ bool orbit_prediction_get_latest(
     float *latitude_degrees,
     float *longitude_degrees,
     uint8_t *status);
+
+/*
+ * Gets the latest ECI orbital state, Sun direction, IGRF-14 magnetic field,
+ * and eclipse flag. Returns true when valid references are available.
+ */
+bool orbit_prediction_get_reference(orbit_reference_t *out);
 
 /*
  * Sets the RTEMS UTC wall clock from a Unix timestamp (seconds since 1970-01-01).

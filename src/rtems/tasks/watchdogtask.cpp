@@ -83,7 +83,8 @@ constexpr uint32_t TASK_DEADLINE_MS[WDOG_TASK_COUNT] = {
     1500U, /* WDOG_TASK_BDOT: 100 ms nominal period (15x margin) */
     2000U, /* WDOG_TASK_TMTC: 10 ms poll / 100 ms TX timeout */
     2000U, /* WDOG_TASK_HKEP: 100 ms base step */
-    5000U  /* WDOG_TASK_ORBT: 30 s orbit period sliced in 1 s heartbeat steps */
+    5000U, /* WDOG_TASK_ORBT: 1 s orbit/IGRF propagation step */
+    1500U  /* WDOG_TASK_ADET: 100 ms nominal MEKF estimation period (15x margin) */
 };
 
 volatile uint32_t last_heartbeat_tick[WDOG_TASK_COUNT] = {};
