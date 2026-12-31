@@ -201,3 +201,16 @@ of a fictitious position.
 Every housekeeping payload ends with a 9-byte orbit record: prediction status
 (1 byte), latitude in degrees (IEEE-754 `float`, 4 bytes), and longitude in
 degrees (IEEE-754 `float`, 4 bytes).
+
+## QEMU Simulation (STM32F4 / RTEMS 6)
+
+To build and run the RTEMS 6 firmware on an emulated Cortex-M4 CPU (`qemu-system-arm -M netduinoplus2`) with either the full 6-DOF virtual hardware plant (`--sil`) or untouched flight firmware (`--bare`), use:
+
+```bash
+./simulations/run_qemu.sh          # Full 6-DOF SIL + live 1 Hz USART2 telemetry
+./simulations/run_qemu.sh --bare   # Untouched flight firmware (RCC shim only)
+./simulations/run_qemu.sh --gdb    # Start halted for arm-rtems6-gdb on port 1234
+```
+
+See [`simulations/README.md`](simulations/README.md) for scenarios, interactive terminal keys, and GDB instructions. Default flight builds remain completely unchanged.
+

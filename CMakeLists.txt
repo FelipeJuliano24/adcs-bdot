@@ -20,6 +20,19 @@ set(ORBIT_PREDICTION_TLE_LINE_1 "" CACHE STRING
 set(ORBIT_PREDICTION_TLE_LINE_2 "" CACHE STRING
     "Mission TLE line 2 used by the orbit-prediction task")
 
+option(ADCS_ENABLE_DEBUG_CONSOLE
+    "Enable optional bench/QEMU debug console on USART2 and ADCS_LOG" OFF)
+option(ADCS_QEMU_SIM
+    "Build RTEMS firmware with QEMU 6-DOF Software-in-the-Loop virtual hardware" OFF)
+option(ADCS_QEMU_BARE
+    "Build untouched flight firmware with minimal QEMU RCC bsp_start shim" OFF)
+set(ADCS_QEMU_EXTRA_DEFS "" CACHE STRING
+    "Optional semicolon-separated compile definitions for QEMU SIL scenarios")
+
+if(ADCS_QEMU_SIM AND ADCS_QEMU_BARE)
+    message(FATAL_ERROR "ADCS_QEMU_SIM and ADCS_QEMU_BARE are mutually exclusive")
+endif()
+
 # config: BSP RTEMS via pkg-config (arm-rtems6-stm32f4.pc)
 set(RTEMS_BSP "stm32f4" CACHE STRING "RTEMS BSP name")
 set(RTEMS_BSP_PKG_CONFIG_DIR "" CACHE PATH
@@ -113,17 +126,46 @@ if(ORBIT_PREDICTION_TLE_LINE_1 AND ORBIT_PREDICTION_TLE_LINE_2)
     )
 endif()
 
+if(ADCS_ENABLE_DEBUG_CONSOLE OR ADCS_QEMU_SIM OR ADCS_QEMU_BARE)
+    target_compile_definitions(app PRIVATE ADCS_ENABLE_DEBUG_CONSOLE=1)
+endif()
+
+if(ADCS_QEMU_SIM)
+    target_sources(app PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/simulations/qemu_sil/qemu_sil_plant.cpp
+    )
+    target_compile_definitions(app PRIVATE ADCS_QEMU_SIM=1)
+    if(ADCS_QEMU_EXTRA_DEFS)
+        target_compile_definitions(app PRIVATE ${ADCS_QEMU_EXTRA_DEFS})
+    endif()
+elseif(ADCS_QEMU_BARE)
+    target_sources(app PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/simulations/qemu_sil/qemu_bare_shim.cpp
+    )
+endif()
+
 # --- OTIMIZACAO EXTREMA DE TAMANHO PARA O .ELF ---
 # -Os: Reduz o código ao máximo
 # -ffunction-sections -fdata-sections: Prepara o terreno para o lixeiro
 # -fno-exceptions -fno-rtti: Arranca o peso morto de tratamento de erros do C++
 # -flto: Link Time Optimization (comprime o binário cruzando os arquivos)
-target_compile_options(app PRIVATE ${RTEMS_PC_CFLAGS} 
-    -Os 
-    -ffunction-sections 
-    -fdata-sections 
-    -flto
-)
+if(ADCS_QEMU_SIM OR ADCS_QEMU_BARE)
+    # Emulacao QEMU: mantem simbolos (-g, sem --strip-all) para GDB e desativa
+    # -flto para garantir resolucao deterministica de hooks weak e --wrap.
+    target_compile_options(app PRIVATE ${RTEMS_PC_CFLAGS}
+        -Os
+        -g
+        -ffunction-sections
+        -fdata-sections
+    )
+else()
+    target_compile_options(app PRIVATE ${RTEMS_PC_CFLAGS}
+        -Os
+        -ffunction-sections
+        -fdata-sections
+        -flto
+    )
+endif()
 
 target_compile_options(app PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
@@ -132,11 +174,18 @@ target_compile_options(app PRIVATE
 
 # -Wl,--gc-sections: Remove código declarado e não usado
 # -Wl,--strip-all: DELETA TODO O LIXO DE DEBUG. É isso que faz o .elf despencar de Megabytes para Kilobytes.
-target_link_options(app PRIVATE ${RTEMS_PC_LDFLAGS} 
-    -Wl,--gc-sections 
-    -Wl,--strip-all 
-    -flto
-)
+if(ADCS_QEMU_SIM OR ADCS_QEMU_BARE)
+    target_link_options(app PRIVATE ${RTEMS_PC_LDFLAGS}
+        -Wl,--gc-sections
+        -Wl,--wrap=bsp_start
+    )
+else()
+    target_link_options(app PRIVATE ${RTEMS_PC_LDFLAGS}
+        -Wl,--gc-sections
+        -Wl,--strip-all
+        -flto
+    )
+endif()
 
 target_link_libraries(app PRIVATE ${RTEMS_PC_LIBRARIES} m)
 
