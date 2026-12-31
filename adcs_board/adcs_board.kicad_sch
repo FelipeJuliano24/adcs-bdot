@@ -22,7 +22,7 @@
 				(bold yes)
 				(color 160 95 10 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "335584c0-d2b4-56a0-9336-274bd7f4e273")
 	)
@@ -35,7 +35,7 @@
 				(bold yes)
 				(color 160 95 10 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "3b6b3312-77e1-5ca1-bb95-f7d83bc23d4c")
 	)
@@ -48,7 +48,7 @@
 				(bold yes)
 				(color 25 115 45 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "e36017bd-05a6-5a85-8d0b-e5d4f7b502e9")
 	)
@@ -61,7 +61,7 @@
 				(bold yes)
 				(color 25 115 45 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "fd212202-6cf8-5368-ad87-eee9f982345d")
 	)
@@ -74,7 +74,7 @@
 				(bold yes)
 				(color 155 40 40 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "524157c0-a0af-5a95-bbab-c8ec91596fb0")
 	)
@@ -87,7 +87,7 @@
 				(bold yes)
 				(color 155 40 40 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "78859552-4a5f-5ff8-8eab-870275f90182")
 	)
@@ -100,7 +100,7 @@
 				(bold yes)
 				(color 155 40 40 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "78a601b2-cb36-50a4-8cf6-79f8da6b48ab")
 	)
@@ -125,7 +125,7 @@
 				(bold yes)
 				(color 155 40 40 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "b98293f6-a680-5927-9897-9cd80d1e84db")
 	)
@@ -138,7 +138,7 @@
 				(bold yes)
 				(color 25 95 130 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "71eb47fe-9102-5ca0-b8da-f32b81649455")
 	)
@@ -151,7 +151,7 @@
 				(bold yes)
 				(color 25 95 130 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "a1ce0f2c-d07a-5d08-9b6e-c77cf51c3014")
 	)
@@ -164,7 +164,7 @@
 				(bold yes)
 				(color 20 110 95 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "5d40319d-76bd-5073-a5e5-b36038a1f8fc")
 	)
@@ -177,7 +177,7 @@
 				(bold yes)
 				(color 80 90 110 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "1a17741f-b215-5db8-ba10-ccc92182c248")
 	)
@@ -190,7 +190,7 @@
 				(bold yes)
 				(color 30 80 145 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "dd4ea7a5-05fc-5a98-8125-f4cbfd7b983b")
 	)
@@ -203,7 +203,7 @@
 				(bold yes)
 				(color 80 90 110 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "90d03fb6-f205-5f14-a903-2f7129041a57")
 	)
@@ -216,7 +216,7 @@
 				(bold yes)
 				(color 130 75 25 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "c80ec0d9-6ffd-56e3-a5ac-ac4a6e69cc24")
 	)
@@ -264,7 +264,7 @@
 				(size 1.18 1.18)
 				(color 30 75 160 1)
 			)
-			(justify center top)
+			(justify top)
 		)
 		(uuid "9d421bbf-c6e5-52fb-a1f3-145edde9f688")
 	)
@@ -1223,7 +1223,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "d2e434b9-3b91-5a24-864c-17d595f47c2b")
 	)
@@ -1234,7 +1234,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "ae452433-6352-5f1d-b9e4-a056a7f88a27")
 	)
@@ -1245,7 +1245,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "803121aa-6410-524c-bec8-b0e840ddecc9")
 	)
@@ -1256,7 +1256,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "3ef97909-5255-5c76-85d8-2c8d9b6c3487")
 	)
@@ -1267,7 +1267,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "619030ae-d516-5c8d-91f1-efe073f18247")
 	)
@@ -1278,7 +1278,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "4fa40e27-06ce-59f6-8940-6b513fbc00f9")
 	)
@@ -1289,7 +1289,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "4b52c083-0526-58b7-838a-996fb6f16535")
 	)
@@ -1300,7 +1300,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "6453aa67-2c6f-591c-ae26-284663a50939")
 	)
@@ -1311,7 +1311,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "41b68635-491a-5b1c-a328-2ba41ced4be2")
 	)
@@ -1322,7 +1322,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "349cfd80-94bf-5fa1-bcbf-aa8d829dd261")
 	)
@@ -1333,7 +1333,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "4048d874-170f-5d44-bce9-83ce9694e3db")
 	)
@@ -1344,7 +1344,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "57c637c7-2c8e-55a6-a883-20f7521cda23")
 	)
@@ -1355,7 +1355,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "0229a23a-01c2-5f18-905e-47b695a360b5")
 	)
@@ -1366,7 +1366,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "a820d51b-1e92-543a-90c8-538f37d39732")
 	)
@@ -1377,7 +1377,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "6450a7f8-f4d3-52be-9288-f97438205696")
 	)
@@ -1388,7 +1388,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "e0a0fc72-2923-56fa-a4a2-531da01cd379")
 	)
@@ -1399,7 +1399,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "341d38c0-7374-5a23-87d9-be7a10d4d6e7")
 	)
@@ -1410,7 +1410,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "5905a20f-586e-5a73-98bb-4b1222099c5b")
 	)
@@ -1421,7 +1421,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "a5af659a-ec9c-5a21-8297-b5f0f32ed6bd")
 	)
@@ -1432,7 +1432,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "316b1e5b-15fe-52c8-8ac4-d77d6b5dfef2")
 	)
@@ -1443,7 +1443,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "2faf85fb-e47d-5b48-ac8f-e657c2e7ca95")
 	)
@@ -1454,7 +1454,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "f7794014-02ba-5cf2-9649-a92bc1692adb")
 	)
@@ -1465,7 +1465,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "b913de49-64c6-5ef6-9bd4-a5c4fd76f94a")
 	)
@@ -1476,7 +1476,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "5e1bca9f-6f67-5500-a9a3-8cc8f67d7318")
 	)
@@ -1487,7 +1487,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "72cf4187-085e-596c-9812-bd60214ccc35")
 	)
@@ -1498,7 +1498,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "396754f3-afca-56a6-97b8-46ab96c72896")
 	)
@@ -1509,7 +1509,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "4b783218-a2de-5c35-9c1f-80400f981249")
 	)
@@ -1520,7 +1520,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "b7c9bf5d-8327-57cb-ba3e-c4e69ca83f38")
 	)
@@ -1531,7 +1531,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "602dc6f6-7c99-5fb4-8223-d9c89c22f6a4")
 	)
@@ -1542,7 +1542,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "001497bc-bbb4-5128-9faa-4339677c3cf3")
 	)
@@ -1553,7 +1553,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "4c200bd5-38a2-5d44-95fe-1accaefad442")
 	)
@@ -1564,7 +1564,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "a0c209a0-3e26-5c14-af81-7a755150edf5")
 	)
@@ -1575,7 +1575,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "d42acebc-067b-5436-8ce3-4c265ed4afc3")
 	)
@@ -1586,7 +1586,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "1be64c2f-92d0-532c-9093-d6a170c3dca1")
 	)
@@ -1597,7 +1597,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "489a5ab5-280a-5fb9-b4f2-a7a5f030ebe8")
 	)
@@ -1608,7 +1608,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "894ca1e4-1e9a-5422-a40d-b1183ae09f8d")
 	)
@@ -1619,7 +1619,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "101df96d-93dd-5b70-8a89-d92ca03c5e49")
 	)
@@ -1630,7 +1630,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "1fa63c67-8162-59ff-837a-410c3525e426")
 	)
@@ -1641,7 +1641,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "1dd6251f-a600-5929-bb40-ba8cf4df1276")
 	)
@@ -1652,7 +1652,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "e719161b-4fc9-5e84-88c4-019fc07e8320")
 	)
@@ -1663,7 +1663,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "a5c20d29-fdba-5e54-a8d3-ecd7b7b7d64d")
 	)
@@ -1674,7 +1674,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "65cb3ce8-8ff3-55ab-9b50-aed370bbe85e")
 	)
@@ -1685,7 +1685,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "78682b9a-9a35-5bf7-8fd4-3122248f1184")
 	)
@@ -1696,7 +1696,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "c47f813f-fcd0-5ef0-ab27-4f4c0ff51f65")
 	)
@@ -1707,7 +1707,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "6ce0b23f-187b-529c-b338-3e7bcacf4804")
 	)
@@ -1718,7 +1718,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "b75c4471-ea4a-57a5-856d-227f127b11e0")
 	)
@@ -1729,7 +1729,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "b615ebf5-62b0-56bd-aecb-992c5f3d2aa1")
 	)
@@ -1740,7 +1740,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "5cd9d8a6-da47-58b5-b744-3a70a1fa2a58")
 	)
@@ -1751,7 +1751,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "e2dc9d77-a742-5830-ad0d-248a64163c86")
 	)
@@ -1762,7 +1762,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "d83f91c5-7cd6-5107-8204-1f68454e3260")
 	)
@@ -1773,7 +1773,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "e90b19b8-2bbd-5169-a960-a2074241b14d")
 	)
@@ -1784,7 +1784,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "dca2f21d-df86-513b-9b29-eef388f18c4d")
 	)
@@ -1795,7 +1795,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "300627fc-9c70-55d1-82b0-c94aab10469c")
 	)
@@ -1806,7 +1806,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "a25bb626-4982-549a-85b9-cee235496d02")
 	)
@@ -1817,7 +1817,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "3cbba74e-ec5d-5ad2-a02c-cd146ac2310b")
 	)
@@ -1828,7 +1828,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "0dc4d311-86c1-597b-bd16-9069c525a450")
 	)
@@ -1839,7 +1839,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "7706cd47-7fa5-5a6a-b046-2a27956555b4")
 	)
@@ -1850,7 +1850,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "504eaad5-2213-5fc1-848e-7052c04e4ecf")
 	)
@@ -1861,7 +1861,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "198b9528-4640-54c5-a157-0460b57974c7")
 	)
@@ -1872,7 +1872,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "4537cda5-9fbe-5d86-a817-265cf0e5cb15")
 	)
@@ -1883,7 +1883,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "5d7aae04-0007-57d4-a501-97f5e2f18251")
 	)
@@ -1894,7 +1894,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "ec14ea22-8f41-562c-9d52-2a2ffe2e0138")
 	)
@@ -1905,7 +1905,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "7232c612-6bb9-5570-b273-7bf114da1258")
 	)
@@ -1916,7 +1916,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "53cd0945-cf65-50b1-8050-5658a31f2697")
 	)
@@ -1927,7 +1927,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "32115eca-5756-5512-8569-625344f66f54")
 	)
@@ -1938,7 +1938,7 @@
 			(font
 				(size 1.15 1.15)
 			)
-			(justify center bottom)
+			(justify bottom)
 		)
 		(uuid "bc65bcca-9114-5e8b-afd3-dc0417275841")
 	)
