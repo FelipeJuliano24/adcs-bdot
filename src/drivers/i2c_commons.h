@@ -21,11 +21,12 @@
  */
 
 /**
- * \brief Thread-safe STM32F4 I2C master driver with deterministic timeouts
- *        and 9-clock bus-hang recovery (RM0090 Section 27).
+ * \brief Multi-bus thread-safe STM32F411 I2C master driver with deterministic
+ *        timeouts and 9-clock bus-hang recovery (RM0383 Section 18).
  *
- * Default pinout (override via -D build flags to match the final STM32F4 PCB):
- *   I2C1: PB6 (SCL, AF4) / PB7 (SDA, AF4), 100 kHz Standard Mode.
+ * ADCS Rev. 2 I2C buses:
+ *   - I2C_BUS_RW   (I2C1: PB6 SCL / PB7 SDA, AF04, 400 kHz): Reaction Wheels
+ *   - I2C_BUS_GYRO (I2C3: PA8 SCL / PC9 SDA, AF04, 400 kHz): A3G4250D Gyroscope
  */
 
 #ifndef I2C_COMMONS_H
@@ -35,62 +36,62 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Default STM32F4 I2C instance: 1 = I2C1, 2 = I2C2, 3 = I2C3. */
-#ifndef SENSOR_I2C_INSTANCE
-#define SENSOR_I2C_INSTANCE 1U
-#endif
-
-/* Default I2C clock frequency (BM1422AGMV supports up to 400 kHz). */
-#ifndef SENSOR_I2C_SPEED_HZ
-#define SENSOR_I2C_SPEED_HZ 100000U
-#endif
-
-/* Default GPIO port indices: 0=A, 1=B, 2=C, 3=D, ... */
-#ifndef SENSOR_I2C_SCL_GPIO_PORT
-#define SENSOR_I2C_SCL_GPIO_PORT 1U /* GPIOB */
-#endif
-
-#ifndef SENSOR_I2C_SCL_GPIO_PIN
-#define SENSOR_I2C_SCL_GPIO_PIN 6U /* PB6 */
-#endif
-
-#ifndef SENSOR_I2C_SDA_GPIO_PORT
-#define SENSOR_I2C_SDA_GPIO_PORT 1U /* GPIOB */
-#endif
-
-#ifndef SENSOR_I2C_SDA_GPIO_PIN
-#define SENSOR_I2C_SDA_GPIO_PIN 7U /* PB7 */
-#endif
-
-#ifndef SENSOR_I2C_GPIO_AF
-#define SENSOR_I2C_GPIO_AF 4U /* AF4 = I2C1/2/3 on STM32F4 */
-#endif
-
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Initialises the STM32F4 I2C peripheral, GPIO pins and mutex. */
-bool init_sensor_i2c(void);
+typedef enum {
+    I2C_BUS_RW   = 0, /* I2C1: PB6/PB7 (Reaction Wheels slave board) */
+    I2C_BUS_GYRO = 1, /* I2C3: PA8/PC9 (A3G4250D gyroscope) */
+    I2C_BUS_COUNT = 2
+} i2c_bus_id_t;
 
-/* Returns true if the I2C bus was successfully initialised. */
-bool sensor_i2c_is_ready(void);
+/* Initialises one STM32F411 I2C peripheral, GPIO pins, recovery and mutex. */
+bool i2c_bus_init(i2c_bus_id_t bus);
 
-/* Writes one byte to a slave register (7-bit slave address). */
-bool i2c_write_register(uint8_t slave_addr_7bit, uint8_t reg_addr, uint8_t value);
+/* Returns true if the specified I2C bus was successfully initialised. */
+bool i2c_bus_is_ready(i2c_bus_id_t bus);
 
-/* Writes multiple consecutive bytes starting at reg_addr. */
-bool i2c_write_registers(
+/* Writes one byte to a slave register on the given I2C bus. */
+bool i2c_bus_write_register(
+    i2c_bus_id_t bus,
+    uint8_t slave_addr_7bit,
+    uint8_t reg_addr,
+    uint8_t value);
+
+/* Writes multiple consecutive bytes starting at reg_addr on the given I2C bus. */
+bool i2c_bus_write_registers(
+    i2c_bus_id_t bus,
     uint8_t slave_addr_7bit,
     uint8_t reg_addr,
     const uint8_t *data,
     size_t length);
 
 /* Reads one byte from a slave register using Repeated START. */
-bool i2c_read_register(uint8_t slave_addr_7bit, uint8_t reg_addr, uint8_t *value);
+bool i2c_bus_read_register(
+    i2c_bus_id_t bus,
+    uint8_t slave_addr_7bit,
+    uint8_t reg_addr,
+    uint8_t *value);
 
 /* Reads multiple consecutive bytes starting at reg_addr using Repeated START. */
-bool i2c_read_registers(
+bool i2c_bus_read_registers(
+    i2c_bus_id_t bus,
+    uint8_t slave_addr_7bit,
+    uint8_t reg_addr,
+    uint8_t *buffer,
+    size_t length);
+
+/* Weak hardware hooks (overridable in host unit tests). */
+bool i2c_hw_init_bus(i2c_bus_id_t bus);
+bool i2c_hw_write_registers(
+    i2c_bus_id_t bus,
+    uint8_t slave_addr_7bit,
+    uint8_t reg_addr,
+    const uint8_t *data,
+    size_t length);
+bool i2c_hw_read_registers(
+    i2c_bus_id_t bus,
     uint8_t slave_addr_7bit,
     uint8_t reg_addr,
     uint8_t *buffer,

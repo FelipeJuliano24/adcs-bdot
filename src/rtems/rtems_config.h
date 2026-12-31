@@ -5,8 +5,8 @@
 /* ========================================================= */
 #define CONFIGURE_APPLICATION_NEEDS_CLOCK_DRIVER
 
-// USART3 é controlada pelo driver da aplicação para o enlace CSP/KISS com o OBDH.
-// Não ative o console BSP nesta UART, pois ele disputaria a mesma interrupção.
+// O enlace OBDH usa CAN (MCP2515 em SPI4); não ative o console BSP sem
+// configurar USART2 (PD5/PD6) exclusivamente para debug de bancada.
 //#define CONFIGURE_APPLICATION_NEEDS_CONSOLE_DRIVER
 
 /* ========================================================= */
@@ -17,8 +17,8 @@
 /* ========================================================= */
 /* 3. Limites de Recursos do Sistema Operacional             */
 /* ========================================================= */
-#define CONFIGURE_MAXIMUM_TASKS 6        /* Init + B-dot + orbit + housekeeping + OBDH UART + watchdog */
-#define CONFIGURE_MAXIMUM_SEMAPHORES 6   /* SPI + I2C + orbit lock + BSP/newlib headroom */
+#define CONFIGURE_MAXIMUM_TASKS 6        /* Init + B-dot/RW + orbit + housekeeping + TM/TC CAN + watchdog */
+#define CONFIGURE_MAXIMUM_SEMAPHORES 12  /* SPI3/4/5 + I2C1/3 + ADC1 + ORBL + BSP/newlib headroom */
 #define CONFIGURE_MAXIMUM_TIMERS 2
 
 #include "../csp/csp_packet.h"
@@ -31,8 +31,8 @@
 /* ========================================================= */
 /* 4. Configuração de Memória                                */
 /* ========================================================= */
-/* Extra stacks: bdot (+1), orbit (+2), tm_tc (+1), headroom (+1). */
-#define CONFIGURE_EXTRA_TASK_STACKS (5 * RTEMS_MINIMUM_STACK_SIZE)
+/* Extra stacks: bdot (+1), orbit (+2), hk (+1), tm_tc (+1), headroom (+1). */
+#define CONFIGURE_EXTRA_TASK_STACKS (6 * RTEMS_MINIMUM_STACK_SIZE)
 
 /* ========================================================= */
 /* 5. Tarefa de Inicialização                                */
