@@ -3,7 +3,7 @@
     <br>
 </h1>
 
-<h4 align="center">Firmware project of the ADCS `Bdot Version` module.</h4>
+<h4 align="center">RTEMS 6 ADCS Firmware for STM32F411VCT6 (Rev. 2 Hardware).</h4>
 
 <p align="center">
     <a href="#overview">Overview</a> •
@@ -14,78 +14,69 @@
 
 ## Overview
 
-The product tree of the firmware can be seen below:
+This firmware targets the **STM32F411VCT6 ADCS Rev. 2** board running **RTEMS 6**:
 
-### UART telemetry and telecommands
+- **Clock tree (`src/board/stm32f411_clock.cpp`):** `8.000 MHz` HSE Bypass (`PH0`) → PLL `76.8 MHz` SYSCLK (`PCLK1 = 38.4 MHz`, `PCLK2 = 76.8 MHz`) with exact `7.68 MHz` (50% duty) timer clocks for both `ADS1257` ADCs (`PE10` `TIM1_CH2N` and `PB8` `TIM10_CH1`).
+- **OBDH link (`src/drivers/can/mcp2515.cpp`, `src/csp/csp_cfp.cpp`):** CAN 2.0B via `MCP2515` (`SPI4`: `PE2/PE5/PE6`, `PE4` CS, `PE3` `EXTI3` INT, `PC13` RESET, `16 MHz` crystal) + `SN65HVD230DR`, default **500 kbps** (`-DMCP2515_CAN_BITRATE_BPS=500000UL`; presets `125k / 250k / 500k / 1M`).
+- **Gyroscope (`src/drivers/a3g4250d/a3g4250d.cpp`):** `A3G4250D` on `I2C3` (`PA8/PC9`, `400 kHz`, addr `0x68`, `PA10` CS=HIGH, `PA9` SA0=LOW), with embedded die-temperature readout and FDIR.
+- **Magnetometer (`src/drivers/hmc100x/hmc100x_mag.cpp`, `src/drivers/ads1257/ads1257.cpp`):** `HMC1002` (X/Y) + `HMC1001` (Z) + `LM324` + `U28 ADS1257` (`SPI5`: `PE12/13/14`, `PE11` CS, `PE9` DRDY, `BUFEN=0`) with 8 V Set/Reset chopping (`PD11` / `PC6`).
+- **Magnetorquers (`src/drivers/drv8833/drv8833_mtq.cpp`, `src/drivers/stm32f411_adc.cpp`):** `2× DRV8833RTYR` (`20 kHz` slow-decay PWM: X on `PA0/PA1` `TIM2_CH1/2`, Y on `PD12/13` `TIM4_CH1/2`, Z on `PD14/15` `TIM4_CH3/4`; `PB12/PD10` `nSLEEP`, `PD8/PD9` `nFAULT`) with closed-loop `TMCS1101A3B` current supervision via `ADC1` (`PB0/PC5/PC4/PB1`).
+- **Coarse Sun Sensor (`src/drivers/sun_sensor/coarse_sun_sensor.cpp`):** `U23 ADS1257` on `SPI3` (`PC10/11/12`, `PA15` CS, `PD0` DRDY, `BUFEN=0`).
+- **Reaction Wheels (`src/drivers/reaction_wheels/rw_i2c.cpp`, `rw_i2c_protocol.h`):** `I2C1` (`PB6/PB7`, `400 kHz`, addr `0x42`, `PD1` `RW_EN`, `PD2` `RW_FAULT`), CRC-8/SMBUS protected protocol, rate-damping control, magnetic momentum dumping, and graceful degradation when absent.
+- **EHS Control (`src/drivers/ehs/ehs_ctrl.cpp`):** `PC7` (`enable_ehs`) and `PC8` (`boot_ehs`), initialised LOW at boot.
+- **Optional Bench Debug UART (`src/drivers/uart/debug_uart2.cpp`):** `USART2` (`PD5/PD6`), compiled as no-op unless `-DADCS_ENABLE_DEBUG_CONSOLE` is defined.
+- **microSD (`SPI1` `PA4..7`):** Reserved in hardware (`src/board/adcs_v2_pinout.h`), driver omitted by design.
 
-The OBDH link uses the STM32F4 USART3 at **115200 bit/s, 8N1**, on
-`PD8/TX` and `PD9/RX`. This UART is reserved exclusively for the CSP link: do
-not send `printk`, shell, or debug-console output through it after the link is
-started. Use a separate physical debug interface in the flight harness.
+### CAN telemetry and telecommands (CSP v1 over CFP)
 
-Cross-connect `PD8` to the OBDH RX and `PD9` to the OBDH TX, share ground, and
-verify compatible logic levels before integration. The defaults can be changed
-at build time with `OBDH_UART_BAUD_RATE`, `OBDH_UART_TX_GPIO_PORT/PIN`, and
-`OBDH_UART_RX_GPIO_PORT/PIN`; alternate pins must still be valid USART3 AF7
-pins on the selected STM32F4 package.
-
-#### Protocol: CubeSat Space Protocol (CSP v1) over KISS
-
-The ADCS is a CSP node (`src/csp/`), wire-compatible with a libcsp 1.x node
-using the KISS interface on the OBDH side.
-
-Each packet is a CSP v1 frame, `header (4 bytes, big-endian) | data | CRC32`,
-wrapped in KISS framing: `0xC0 | 0x00 | escaped frame | 0xC0`. Inside the
-frame `0xC0` is sent as `0xDB 0xDC` and `0xDB` as `0xDB 0xDD`. The CRC is
-CRC-32C (Castagnoli), big-endian, over the data field (set
-`-DCSP_CRC32_INCLUDE_HEADER=1` if the OBDH includes the header). HMAC, XTEA
-and RDP flags are rejected; an end-to-end `CRC32` flag is verified and removed.
+The ADCS is a **CSP v1** node (`src/csp/`) wire-compatible with `libcsp 1.x` CAN Fragmentation Protocol (CFP, 29-bit extended CAN ID: `SRC[28:24] | DST[23:19] | TYPE[18] | REMAIN[17:10] | ID[9:0]`).
 
 | Item | Default | Override |
 | --- | --- | --- |
 | ADCS address | `4` | `ADCS_CSP_ADDRESS` |
 | OBDH address | `1` | `ADCS_CSP_OBDH_ADDRESS` |
+| CAN bitrate | `500000 bps` | `MCP2515_CAN_BITRATE_BPS` |
+| MCP2515 crystal | `16000000 Hz` | `MCP2515_FOSC_HZ` |
 
 | Port | Service | Request → reply |
 | --- | --- | --- |
 | `1` | CSP ping | any data → same data |
-| `4` | CSP reboot | `uint32` magic `0x80078007` (BE) → Coast torquers + MCU reset |
+| `4` | CSP reboot | `uint32` magic `0x80078007` (BE) → Coast torquers & RW + MCU reset |
 | `6` | CSP uptime | empty → `uint32` seconds (BE) |
-| `10` | Housekeeping | `[HK id]` (empty = `HK_ADCS_STATUS`) → `[HK id][payload]` |
+| `10` | Housekeeping | `[HK id]` (empty = `HK_ADCS_STATUS`) → `[HK id][payload + 9B orbit]` |
 | `11` | Attitude telemetry | `[TM id]` → `[TM id][payload]` |
 | `12` | Telecommands | `[cmd id][args]` → `[cmd id][result]` |
-| `13` | Events (TX only) | `ADCS_TM_PARSER_ERROR`, `ADCS_TM_UART_LINK_ERROR` |
+| `13` | Events (TX only) | `ADCS_TM_PARSER_ERROR (0x15)`, `ADCS_TM_LINK_ERROR (0x16)` |
 
 Application payloads always start with a 1-byte message ID (`HK_ADCS_*`,
 `ADCS_TM_*`, `ADCS_CMD_*`, see `src/csp/adcs_csp.h` and
 `src/drivers/telemetry/adcs_telemetry.h`). Replies go to the requester's
 address/port; an unknown HK/TM ID is answered with `[0xFF][requested id]`.
-Periodic HK, gyro and B-dot telemetry and events are sent unsolicited to the
-OBDH address, from ports `10`, `11` and `13` to the same port numbers
-(`ADCS_CSP_OBDH_HK_PORT`, `ADCS_CSP_OBDH_TM_PORT`, `ADCS_CSP_OBDH_EVENT_PORT`).
+`housekeeping_task` is the sole periodic producer of HK and TM packets,
+staggered across 100 ms slots, while `tm_tc_task` is the sole owner of the CAN
+OBDH link.
 
 Telecommands (port `12`):
 
 | ID | Command | Arguments |
 | --- | --- | --- |
-| `0x01` | `ADCS_CMD_SET_MODE` | `u8`: `0` disables B-dot, otherwise enables |
+| `0x01` | `ADCS_CMD_SET_MODE` | `u8`: `0` SAFE, `1` DETUMBLING, `2` RW_CONTROL, `3` RW_MANUAL_TEST |
 | `0x02` | `ADCS_CMD_SET_BDOT_GAIN` | `float32`, native IEEE-754 (little-endian), finite and `0..1e6` |
-| `0x03` | `ADCS_CMD_SET_BDOT_ENABLED` | `u8`: `0` disable (torquer zeroed), `1` enable |
+| `0x03` | `ADCS_CMD_SET_BDOT_ENABLED` | `u8`: `0` SAFE, `1` DETUMBLING |
 | `0x04` | `ADCS_CMD_SET_TIME` | `uint32` (BE): Unix UTC epoch seconds (`>= 2020-01-01T00:00:00Z`) |
 | `0x05` | `ADCS_CMD_SET_TLE` | `138 B` ASCII: NORAD TLE line 1 (`69 B`) + line 2 (`69 B`) |
+| `0x06` | `ADCS_CMD_SET_RW_CMD` | `u8 rw_mode (0..2)` + `3× float32 LE` target (`13 B`) |
+| `0x07` | `ADCS_CMD_SET_EHS` | `u8 enable (0|1)` + `u8 boot (0|1)` (`2 B`) |
+| `0x08` | `ADCS_CMD_CLEAR_MTQ_FAULTS` | empty (`0 B`): clears latched DRV8833 SW/HW fault flags |
 
 Command results: `0x00` OK, `0x01` unknown command, `0x02` invalid length,
 `0x03` invalid argument.
 
-RX is interrupt-driven: the USART ISR only moves bytes into a 2048-byte
-single-producer/single-consumer ring and signals `tm_tc_task` with an
-RTEMS event. KISS decoding, CRC validation, CSP routing, and command replies
-run in task context; the application never polls the UART receive register.
-Hardware line errors and ring overflow are emitted as
-`ADCS_TM_UART_LINK_ERROR` events. Malformed KISS input is reported as
-`ADCS_TM_PARSER_ERROR` with `CSP_PARSE_ERROR_TRANSPORT`; CRC, length, flag and
-unbound-port errors use the other `CSP_PARSE_ERROR_*` codes. Packets addressed
-to another CSP node are silently ignored.
+RX is interrupt-driven: the `EXTI3` (`PE3`) ISR signals `tm_tc_task` with
+`OBDH_CAN_RX_EVENT` without performing SPI transfers in ISR context.
+`tm_tc_task` drains `MCP2515` `RXB0/RXB1` over `SPI4`, handles Bus-Off
+recovery, reassembles CFP fragments, and dispatches packets through
+`csp_node_handle_packet()`.
 
 ```text
 rtems_project/
@@ -195,10 +186,11 @@ cmake -S . -B out \
   -DORBIT_PREDICTION_TLE_LINE_2='<mission TLE line 2>'
 ```
 
-The RTEMS clock must first be set to valid UTC (for example, by GPS) or the
-prediction reports `INVALID_TIME`. If no valid TLE is configured, it reports
-`INVALID_TLE` and publishes zero coordinates instead of a fictitious position.
+The RTEMS clock must first be set to valid UTC (for example, by GPS or via
+`ADCS_CMD_SET_TIME`) or the prediction reports `INVALID_TIME`. If no valid TLE
+is configured, it reports `INVALID_TLE` and publishes zero coordinates instead
+of a fictitious position.
 
-Every housekeeping payload now ends with a 9-byte orbit record: prediction
-status (1 byte), latitude in degrees (IEEE-754 `float`, 4 bytes), and longitude
-in degrees (IEEE-754 `float`, 4 bytes).
+Every housekeeping payload ends with a 9-byte orbit record: prediction status
+(1 byte), latitude in degrees (IEEE-754 `float`, 4 bytes), and longitude in
+degrees (IEEE-754 `float`, 4 bytes).

@@ -2,7 +2,8 @@
 #define ADCS_CSP_H
 
 /*
- * ADCS node definition on the CubeSat Space Protocol (CSP v1) network.
+ * ADCS node definition on the CubeSat Space Protocol (CSP v1) network
+ * (CAN/CFP over MCP2515 on SPI4).
  *
  * All values can be overridden at build time (e.g. -DADCS_CSP_ADDRESS=5) to
  * match the mission address/port plan agreed with the OBDH.
@@ -58,15 +59,21 @@
 #define ADCS_MSG_ID_NACK        0xFFU
 
 /* -------- Telecommands (port ADCS_CSP_PORT_CMD) -------- */
-#define ADCS_CMD_SET_MODE           0x01U  /* [mode u8]: 0 disables B-dot, else enables. */
+#define ADCS_CMD_SET_MODE           0x01U  /* [mode u8]: 0=SAFE, 1=DETUMBLE, 2=RW_CTRL, 3=RW_TEST. */
 #define ADCS_CMD_SET_BDOT_GAIN      0x02U  /* [gain float32, native IEEE-754 LE]. */
-#define ADCS_CMD_SET_BDOT_ENABLED   0x03U  /* [0 | 1]. */
+#define ADCS_CMD_SET_BDOT_ENABLED   0x03U  /* [0 | 1]: 0=SAFE, 1=DETUMBLE. */
 #define ADCS_CMD_SET_TIME           0x04U  /* [unix_utc_s u32 BE] (>= 2020-01-01). */
 #define ADCS_CMD_SET_TLE            0x05U  /* [line1 69B][line2 69B] = 138B NORAD TLE. */
+#define ADCS_CMD_SET_RW_CMD         0x06U  /* [rw_mode u8 (0..2)][cmd0..2 float32 LE] = 13B. */
+#define ADCS_CMD_SET_EHS            0x07U  /* [enable u8 (0|1)][boot u8 (0|1)] = 2B. */
+#define ADCS_CMD_CLEAR_MTQ_FAULTS   0x08U  /* [] = 0B: clears latched DRV8833 SW/HW faults. */
 
-#define ADCS_CMD_SET_TIME_ARGS_SIZE 4U
-#define ADCS_CMD_SET_TLE_LINE_SIZE  69U
-#define ADCS_CMD_SET_TLE_ARGS_SIZE  (2U * ADCS_CMD_SET_TLE_LINE_SIZE)
+#define ADCS_CMD_SET_TIME_ARGS_SIZE        4U
+#define ADCS_CMD_SET_TLE_LINE_SIZE         69U
+#define ADCS_CMD_SET_TLE_ARGS_SIZE         (2U * ADCS_CMD_SET_TLE_LINE_SIZE)
+#define ADCS_CMD_SET_RW_CMD_ARGS_SIZE      13U
+#define ADCS_CMD_SET_EHS_ARGS_SIZE         2U
+#define ADCS_CMD_CLEAR_MTQ_FAULTS_ARGS_SIZE 0U
 
 /* Command reply payload: [command ID][result]. */
 #define ADCS_CMD_RESULT_OK                0x00U

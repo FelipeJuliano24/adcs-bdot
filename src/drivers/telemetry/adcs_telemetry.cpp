@@ -1,13 +1,21 @@
+#include <cmath>
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
 #include <rtems.h>
+
 #include "adcs_telemetry.h"
 #include "../../csp/csp_packet.h"
 #include "../../csp/adcs_csp.h"
+#include "../utils/adcs.h"
 #include "../utils/HK_ADCS_STATUS.h"
-#include "../i3g4250d/i3g4250d.h"
-#include "../bm1422agmv/bm1422agmv.h"
+#include "../a3g4250d/a3g4250d.h"
+#include "../hmc100x/hmc100x_mag.h"
+#include "../drv8833/drv8833_mtq.h"
+#include "../can/mcp2515.h"
+#include "../stm32f411_adc.h"
+#include "../sun_sensor/coarse_sun_sensor.h"
+#include "../reaction_wheels/rw_i2c.h"
 #include "../../rtems/queues/queues.h"
 #include "../../rtems/tasks/bdot_task.h"
 #include "../../rtems/tasks/orbit_prediction_task.h"
@@ -67,6 +75,35 @@ void put_u32_be(uint8_t *destination, uint32_t value)
     destination[1] = (uint8_t) (value >> 16U);
     destination[2] = (uint8_t) (value >> 8U);
     destination[3] = (uint8_t) value;
+}
+
+void put_i16_be(uint8_t *destination, int16_t value)
+{
+    const uint16_t raw = static_cast<uint16_t>(value);
+    destination[0] = static_cast<uint8_t>(raw >> 8U);
+    destination[1] = static_cast<uint8_t>(raw & 0xFFU);
+}
+
+void put_i16_le(uint8_t *destination, int16_t value)
+{
+    const uint16_t raw = static_cast<uint16_t>(value);
+    destination[0] = static_cast<uint8_t>(raw & 0xFFU);
+    destination[1] = static_cast<uint8_t>(raw >> 8U);
+}
+
+int16_t amps_to_clamped_ma(float amps)
+{
+    if (!std::isfinite(amps)) {
+        return 0;
+    }
+    const float ma = amps * 1000.0f;
+    if (ma >= 32767.0f) {
+        return 32767;
+    }
+    if (ma <= -32767.0f) {
+        return -32767;
+    }
+    return static_cast<int16_t>(std::lround(ma));
 }
 
 /* base_length is the HK payload size before the orbit record (ID excluded). */
@@ -166,8 +203,8 @@ void adcs_build_uart_link_error_telemetry(
 
     uint8_t *payload = initialise_event(
         pkt,
-        ADCS_TM_UART_LINK_ERROR,
-        ADCS_TM_UART_LINK_ERROR_PAYLOAD_SIZE);
+        ADCS_TM_LINK_ERROR,
+        ADCS_TM_LINK_ERROR_PAYLOAD_SIZE);
     put_u32_be(&payload[0], error_flags);
     put_u32_be(&payload[4], dropped_bytes);
 }
@@ -206,23 +243,67 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
 
             case HK_ADCS_POWER:
             {
-                uint8_t *payload = initialise_hk(pkt, HK_ADCS_POWER, 2U);
+                uint8_t *payload = initialise_hk(
+                    pkt,
+                    HK_ADCS_POWER,
+                    ADCS_HK_POWER_BASE_PAYLOAD_SIZE);
+                uint8_t valid_mask = 0x00U;
+                float bus_5v_amps = 0.0f;
+                float coil_amps[3] = {0.0f, 0.0f, 0.0f};
+                int32_t rw_total_ma = 0;
 
-                /* Power-monitor driver is not available yet. */
-                payload[0] = 0xff;
-                payload[1] = 0xff;
-                append_orbit_location(pkt, 2U);
+                if (stm32f411_adc_read_current_amps(ADCS_ADC_CH_BUS_5V, &bus_5v_amps)) {
+                    valid_mask |= 0x01U;
+                }
+                if (stm32f411_adc_is_ready()) {
+                    valid_mask |= 0x02U;
+                    drv8833_mtq_get_last_currents_amps(coil_amps);
+                }
+
+                rw_telemetry_t rw_tm{};
+                if (rw_get_last_telemetry(&rw_tm)) {
+                    valid_mask |= 0x04U;
+                    rw_total_ma = static_cast<int32_t>(rw_tm.curr_mA[0]) +
+                        static_cast<int32_t>(rw_tm.curr_mA[1]) +
+                        static_cast<int32_t>(rw_tm.curr_mA[2]);
+                    if (rw_total_ma > 32767) {
+                        rw_total_ma = 32767;
+                    } else if (rw_total_ma < -32767) {
+                        rw_total_ma = -32767;
+                    }
+                }
+
+                payload[0] = valid_mask;
+                put_i16_be(&payload[1], amps_to_clamped_ma(bus_5v_amps));
+                put_i16_be(&payload[3], amps_to_clamped_ma(coil_amps[0]));
+                put_i16_be(&payload[5], amps_to_clamped_ma(coil_amps[1]));
+                put_i16_be(&payload[7], amps_to_clamped_ma(coil_amps[2]));
+                put_i16_be(&payload[9], static_cast<int16_t>(rw_total_ma));
+                append_orbit_location(pkt, ADCS_HK_POWER_BASE_PAYLOAD_SIZE);
                 break;
             }
 
             case HK_ADCS_TEMPERATURE:
             {
-                uint8_t *payload = initialise_hk(pkt, HK_ADCS_TEMPERATURE, 2U);
+                uint8_t *payload = initialise_hk(
+                    pkt,
+                    HK_ADCS_TEMPERATURE,
+                    ADCS_HK_TEMP_BASE_PAYLOAD_SIZE);
+                uint8_t valid_mask = 0x00U;
+                int8_t gyro_temp_c = 0;
+                int8_t rw_temp_c = 0;
 
-                /* Temperature driver is not available yet. */
-                payload[0] = 0xff;
-                payload[1] = 0xff;
-                append_orbit_location(pkt, 2U);
+                if (gyro_a3g4250d_get_last_temp_c(&gyro_temp_c)) {
+                    valid_mask |= 0x01U;
+                }
+                if (rw_get_last_temp_c(&rw_temp_c)) {
+                    valid_mask |= 0x02U;
+                }
+
+                payload[0] = valid_mask;
+                payload[1] = static_cast<uint8_t>(gyro_temp_c);
+                payload[2] = static_cast<uint8_t>(rw_temp_c);
+                append_orbit_location(pkt, ADCS_HK_TEMP_BASE_PAYLOAD_SIZE);
                 break;
             }
 
@@ -232,20 +313,29 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
                 uint8_t *payload = initialise_hk(pkt, HK_ADCS_FAULTS, 1U);
                 uint8_t fault_bits = 0x00U;
 
-                /*
-                 * Fault bitmask:
-                 *   Bit 0 (0x01): I3G4250D/SPI communication unavailable
-                 *   Bit 1 (0x02): BM1422AGMV/I2C magnetometer unavailable
-                 *   Bit 2 (0x04): Previous boot caused by IWDG watchdog reset
-                 */
-                if (adcs_status == 0xffU) {
-                    fault_bits |= 0x01U;
+                if (adcs_status == 0xffU || !gyro_a3g4250d_is_healthy()) {
+                    fault_bits |= ADCS_FAULT_BIT_GYRO;
                 }
-                if (!bm1422agmv_is_healthy()) {
-                    fault_bits |= 0x02U;
+                if (!hmc100x_mag_is_healthy()) {
+                    fault_bits |= ADCS_FAULT_BIT_MAG;
                 }
                 if (watchdog_was_iwdg_reset()) {
-                    fault_bits |= 0x04U;
+                    fault_bits |= ADCS_FAULT_BIT_IWDG;
+                }
+                if (drv8833_mtq_has_fault()) {
+                    fault_bits |= ADCS_FAULT_BIT_MTQ;
+                }
+                if (!mcp2515_is_healthy()) {
+                    fault_bits |= ADCS_FAULT_BIT_CAN;
+                }
+                if (!css_is_healthy()) {
+                    fault_bits |= ADCS_FAULT_BIT_CSS;
+                }
+                if (rw_has_fault()) {
+                    fault_bits |= ADCS_FAULT_BIT_RW;
+                }
+                if (!stm32f411_adc_is_ready()) {
+                    fault_bits |= ADCS_FAULT_BIT_ADC;
                 }
 
                 payload[0] = fault_bits;
@@ -269,7 +359,7 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
             case ADCS_TM_GYRO:
             {
                 float gyro_dps[3] = {0.0f, 0.0f, 0.0f};
-                const uint8_t gyro_status = gyro_i3g4250d_get_last_dps(
+                const uint8_t gyro_status = gyro_a3g4250d_get_last_dps(
                     &gyro_dps[0],
                     &gyro_dps[1],
                     &gyro_dps[2])
@@ -284,7 +374,7 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
             {
                 float bfield[3] = {0.0f, 0.0f, 0.0f};
                 uint8_t *payload = initialise_tm(pkt, ADCS_TM_BFIELD, 12U);
-                if (bm1422agmv_get_last_tesla(&bfield[0], &bfield[1], &bfield[2])) {
+                if (hmc100x_mag_get_last_tesla(&bfield[0], &bfield[1], &bfield[2])) {
                     for (uint8_t axis = 0U; axis < 3U; ++axis) {
                         put_float(&payload[axis * sizeof(float)], bfield[axis]);
                     }
@@ -294,8 +384,12 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
 
             case ADCS_TM_CONTROL_MODE:
             {
-                uint8_t *payload = initialise_tm(pkt, ADCS_TM_CONTROL_MODE, 1U);
+                uint8_t *payload = initialise_tm(
+                    pkt,
+                    ADCS_TM_CONTROL_MODE,
+                    ADCS_TM_CONTROL_MODE_PAYLOAD_SIZE);
                 payload[0] = bdot_get_status();
+                payload[1] = adcs_get_mode();
                 break;
             }
 
@@ -312,6 +406,35 @@ extern "C" int check_telemetry(csp_packet_t *pkt, bool hk, uint8_t id) {
                     snap.magnetic_field_rate_tesla_per_second,
                     snap.magnetic_dipole_am2,
                     snap.gain_am2_s_per_tesla);
+                break;
+            }
+
+            case ADCS_TM_SUN:
+            {
+                css_sample_t css{};
+                uint8_t *payload = initialise_tm(pkt, ADCS_TM_SUN, ADCS_TM_SUN_PAYLOAD_SIZE);
+                if (css_get_last(&css)) {
+                    payload[0] = css.status;
+                    put_float(&payload[1], css.volts[0]);
+                    put_float(&payload[5], css.volts[1]);
+                } else {
+                    payload[0] = CSS_STATUS_ERROR;
+                }
+                break;
+            }
+
+            case ADCS_TM_RW:
+            {
+                rw_telemetry_t rw{};
+                uint8_t *payload = initialise_tm(pkt, ADCS_TM_RW, ADCS_TM_RW_PAYLOAD_SIZE);
+                (void) rw_get_last_telemetry(&rw);
+                payload[0] = rw.status;
+                payload[1] = rw.fault_mask;
+                for (uint8_t axis = 0U; axis < 3U; ++axis) {
+                    put_float(&payload[2U + axis * sizeof(float)], rw.rpm[axis]);
+                    put_i16_le(&payload[14U + axis * 2U], rw.curr_mA[axis]);
+                }
+                payload[20] = static_cast<uint8_t>(rw.temp_c);
                 break;
             }
 

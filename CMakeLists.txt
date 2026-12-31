@@ -53,16 +53,24 @@ endif()
 include_directories(${RTEMS_PC_INCLUDE_DIRS})
 link_directories(${RTEMS_PC_LIBRARY_DIRS})
 
-# app
+# app (STM32F411VCT6 ADCS Rev. 2)
 add_executable(app
+# --- BOARD ---
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/board/stm32f411_clock.cpp
 # --- DRIVERS ---
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/bm1422agmv/bm1422agmv.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/drv8210/drv8210_mtq.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/i2c_commons.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/i3g4250d/i3g4250d.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/spi_commons.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/stm32f411_adc.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/stm32f411_spi.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/a3g4250d/a3g4250d.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/ads1257/ads1257.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/can/mcp2515.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/drv8833/drv8833_mtq.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/ehs/ehs_ctrl.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/hmc100x/hmc100x_mag.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/reaction_wheels/rw_i2c.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/sun_sensor/coarse_sun_sensor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/telemetry/adcs_telemetry.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/uart/obdh_uart.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/uart/debug_uart2.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/drivers/utils/HK_ADCS_STATUS.cpp
 # --- LIBS ---
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/julian_date.c
@@ -74,10 +82,10 @@ add_executable(app
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/sgp4.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/sun.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/libs/libpredict/src/unsorted.c
-# --- CSP (CubeSat Space Protocol v1 over KISS) ---
+# --- CSP (CubeSat Space Protocol v1 over CAN/CFP) ---
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_cfp.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_codec.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_crc32.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_kiss.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/csp/csp_node.cpp
 # --- RTEMS ---
     ${CMAKE_CURRENT_SOURCE_DIR}/src/rtems/main.cpp

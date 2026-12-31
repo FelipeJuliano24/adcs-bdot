@@ -6,10 +6,11 @@
 #include "watchdogtask.h"
 
 #include "../../csp/csp_packet.h"
+#include "../../drivers/sun_sensor/coarse_sun_sensor.h"
 #include "../../drivers/telemetry/adcs_telemetry.h"
 
 // --------------------------------------
-// TASK ADCS
+// TASK HOUSEKEEPING (unica produtora periodica de TM/HK)
 // --------------------------------------
 static inline void send_pkt(const csp_packet_t *pkt)
 {
@@ -31,7 +32,7 @@ extern "C" rtems_task housekeeping_task(rtems_task_argument arg)
     while (1) {
         watchdog_register_heartbeat(WDOG_TASK_HKEP);
 
-        /* 1 Hz sensor & B-dot telemetry (staggered across 100 ms slots). */
+        /* 1 Hz sensor, B-dot, CSS & RW telemetry (staggered across 100 ms slots). */
         if (tick % 10U == 0U) {
             if (check_telemetry(&pkt, false, ADCS_TM_GYRO) == 0)
                 send_pkt(&pkt);
@@ -42,33 +43,44 @@ extern "C" rtems_task housekeeping_task(rtems_task_argument arg)
                 send_pkt(&pkt);
         }
 
+        if (tick % 10U == 4U) {
+            (void) css_sample();
+            if (check_telemetry(&pkt, false, ADCS_TM_SUN) == 0)
+                send_pkt(&pkt);
+        }
+
         if (tick % 10U == 5U) {
             if (check_telemetry(&pkt, false, ADCS_TM_BDOT) == 0)
                 send_pkt(&pkt);
         }
 
-        /* 0.1 Hz (every 10 s) housekeeping & control mode reports (staggered). */
-        if (tick % 100U == 0U) {
+        if (tick % 10U == 7U) {
+            if (check_telemetry(&pkt, false, ADCS_TM_RW) == 0)
+                send_pkt(&pkt);
+        }
+
+        /* 0.1 Hz (every 10 s) housekeeping & control mode reports (staggered off 1 Hz slots). */
+        if (tick % 100U == 1U) {
             if (check_telemetry(&pkt, true, HK_ADCS_STATUS) == 0)
                 send_pkt(&pkt);
         }
 
-        if (tick % 100U == 10U) {
+        if (tick % 100U == 11U) {
             if (check_telemetry(&pkt, false, ADCS_TM_CONTROL_MODE) == 0)
                 send_pkt(&pkt);
         }
 
-        if (tick % 100U == 25U) {
+        if (tick % 100U == 26U) {
             if (check_telemetry(&pkt, true, HK_ADCS_TEMPERATURE) == 0)
                 send_pkt(&pkt);
         }
 
-        if (tick % 100U == 50U) {
+        if (tick % 100U == 51U) {
             if (check_telemetry(&pkt, true, HK_ADCS_POWER) == 0)
                 send_pkt(&pkt);
         }
 
-        if (tick % 100U == 75U) {
+        if (tick % 100U == 76U) {
             if (check_telemetry(&pkt, true, HK_ADCS_FAULTS) == 0)
                 send_pkt(&pkt);
         }

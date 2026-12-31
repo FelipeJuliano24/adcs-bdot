@@ -8,19 +8,22 @@
 #define ADCS_LOG(...) do { } while (0)
 #endif
 
-/* Fila global de telemetria e inicialização de drivers. */
+/* Board clock tree, queues, and STM32F411VCT6 ADCS Rev. 2 drivers. */
 #include "queues/queues.h"
-#include "../drivers/spi_commons.h"
-#include "../drivers/i2c_commons.h"
-#include "../drivers/i3g4250d/i3g4250d.h"
-#include "../drivers/bm1422agmv/bm1422agmv.h"
-#include "../drivers/drv8210/drv8210_mtq.h"
+#include "../board/stm32f411_clock.h"
+#include "../drivers/stm32f411_adc.h"
+#include "../drivers/ehs/ehs_ctrl.h"
+#include "../drivers/uart/debug_uart2.h"
+#include "../drivers/drv8833/drv8833_mtq.h"
+#include "../drivers/a3g4250d/a3g4250d.h"
+#include "../drivers/hmc100x/hmc100x_mag.h"
+#include "../drivers/sun_sensor/coarse_sun_sensor.h"
+#include "../drivers/reaction_wheels/rw_i2c.h"
 
 /* ========================================================= */
 /* Declarações de Tarefas                                    */
 /* ========================================================= */
 
-/* Protótipo da tarefa do algoritmo B-dot de detumbling. */
 #include "tasks/bdot_task.h"
 #include "tasks/housekeeping_task.h"
 #include "tasks/orbit_prediction_task.h"
@@ -47,34 +50,57 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
     rtems_name watchdog_task_name = rtems_build_name('W', 'D', 'O', 'G');
     rtems_status_code status;
 
-    ADCS_LOG("\n--- Iniciando Computador de Bordo (STM32F4) ---\n");
-
-    /* Arm hardware IWDG early so even startup hangs trigger clean recovery. */
+    /* 1. Arm hardware IWDG early so even startup hangs trigger clean recovery. */
     watchdog_init();
+
+    /* 2. Configure 76.8 MHz PLL (8 MHz HSE Bypass) + 7.68 MHz ADS1257 clocks. */
+    if (!stm32f411_board_clock_init()) {
+        ADCS_LOG("Aviso: Falha ao configurar clock 76.8 MHz / clocks ADS1257.\n");
+    }
+
+    debug_uart2_init();
+    ADCS_LOG("\n--- Iniciando ADCS Rev. 2 (STM32F411VCT6 / RTEMS 6) ---\n");
     if (watchdog_was_iwdg_reset()) {
         ADCS_LOG("Aviso: Reset anterior causado por Watchdog (IWDG).\n");
     }
 
+    /* 3. Safe boot outputs (EHS LOW) and message queue before tasks/actuators. */
+    (void) ehs_init();
     queues_init();
 
-    /* Keep magnetorquers in Coast/Hi-Z before initialising sensors or tasks. */
-    if (!drv8210_mtq_init()) {
-        ADCS_LOG("Aviso: Falha ao inicializar driver PWM DRV8210.\n");
+    /* 4. Keep DRV8833 magnetorquers in Sleep/Coast BEFORE sensors & zero-cal. */
+    if (!drv8833_mtq_init()) {
+        ADCS_LOG("Aviso: Falha ao inicializar driver PWM DRV8833.\n");
     }
 
-    init_sensor_spi();
-    if (gyro_i3g4250d_init() != 0) {
-        ADCS_LOG("Aviso: I3G4250D indisponível; telemetria e estado B-dot indicarão erro.\n");
+    /* 5. Initialise ADC1 and calibrate zero-current offsets while coils sleep. */
+    if (!stm32f411_adc_init()) {
+        ADCS_LOG("Aviso: Falha ao inicializar ADC1 (TMCS1101A3B).\n");
+    } else if (!stm32f411_adc_calibrate_coil_zeros()) {
+        ADCS_LOG("Aviso: Calibracao de zero dos TMCS1101 usou fallback nominal.\n");
     }
 
-    if (!init_sensor_i2c() || bm1422agmv_init() != 0) {
-        ADCS_LOG("Aviso: BM1422AGMV indisponível; B-dot permanecerá em NO_FIELD até recuperação.\n");
+    /* 6. Initialise board sensors and Reaction Wheels I2C1 interface. */
+    if (gyro_a3g4250d_init() != 0) {
+        ADCS_LOG("Aviso: A3G4250D (I2C3) indisponivel; HK indicara falha de gyro.\n");
     }
-    
-    /* 1. Criação da tarefa do loop de controle B-dot */
+
+    if (hmc100x_mag_init() != 0) {
+        ADCS_LOG("Aviso: HMC100x/ADS1257 (SPI5) indisponivel; B-dot aguardara recuperacao.\n");
+    }
+
+    if (css_init() != 0) {
+        ADCS_LOG("Aviso: Coarse Sun Sensor ADS1257 (SPI3) indisponivel.\n");
+    }
+
+    if (rw_init() != 0) {
+        ADCS_LOG("Info: Placa de Rodas de Reacao (I2C1 0x42) ausente; operacao degradada.\n");
+    }
+
+    /* 7. Criação da tarefa do loop de controle 10 Hz (B-dot / Rodas de Reação). */
     status = rtems_task_create(
         bdot_task_name,
-        10,                                 /* Prioridade (ex: 10, sendo 1 a mais alta) */
+        10,                                 /* Prioridade (1 = mais alta) */
         RTEMS_MINIMUM_STACK_SIZE * 2,       /* Tamanho da pilha em RAM */
         RTEMS_DEFAULT_MODES,                /* Preempção habilitada por padrão */
         RTEMS_DEFAULT_ATTRIBUTES,           /* Tarefa local clássica */
@@ -86,14 +112,12 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
         rtems_task_delete(RTEMS_SELF);
     }
 
-    /* 2. Inicialização da tarefa */
     status = rtems_task_start(bdot_task_id, bdot_task, 0);
-
     if (status != RTEMS_SUCCESSFUL) {
         ADCS_LOG("Erro Crítico: Falha ao iniciar a tarefa B-dot (%s)\n", rtems_status_text(status));
     }
 
-    /* 3. Criação da task de propagação orbital para o estado de housekeeping. */
+    /* 8. Criação da task de propagação orbital para o estado de housekeeping. */
     status = orbit_prediction_init();
     if (status == RTEMS_SUCCESSFUL) {
         status = rtems_task_create(
@@ -113,11 +137,11 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
                  rtems_status_text(status));
     }
 
-    /* 4. Criação e início da task que gera housekeepings periódicos. */
+    /* 9. Criação e início da task única produtora de HK e telemetria periódica. */
     status = rtems_task_create(
         housekeeping_task_name,
         20,
-        RTEMS_MINIMUM_STACK_SIZE,
+        RTEMS_MINIMUM_STACK_SIZE * 2,
         RTEMS_DEFAULT_MODES,
         RTEMS_DEFAULT_ATTRIBUTES,
         &housekeeping_task_id
@@ -130,7 +154,7 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
         ADCS_LOG("Erro: Falha ao iniciar a tarefa housekeeping (%s)\n", rtems_status_text(status));
     }
 
-    /* 5. Criação e início da task de comunicação TM/TC (CSP/KISS via USART3). */
+    /* 10. Criação e início da task de comunicação TM/TC (CSP/CFP via MCP2515 SPI4). */
     status = rtems_task_create(
         tm_tc_task_name,
         15,
@@ -147,7 +171,7 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
         ADCS_LOG("Erro: Falha ao iniciar a tarefa TM/TC (%s)\n", rtems_status_text(status));
     }
 
-    /* 6. Criação e início da task supervisora de Watchdog (menor prioridade: 25). */
+    /* 11. Criação e início da task supervisora de Watchdog (menor prioridade: 25). */
     status = rtems_task_create(
         watchdog_task_name,
         25,
@@ -165,8 +189,7 @@ extern "C" rtems_task Init(rtems_task_argument argument) {
                  rtems_status_text(status));
     }
 
-    /* 7. Limpeza: A tarefa Init finalizou o escalonamento inicial,
-          podemos deletá-la para liberar recursos do sistema. */
+    /* 12. Limpeza: a tarefa Init concluiu o setup inicial. */
     ADCS_LOG("Setup concluído. Deletando tarefa Init.\n");
     rtems_task_delete(RTEMS_SELF);
 }

@@ -43,6 +43,9 @@
 #include "watchdogtask.h"
 
 #include "bdot_task.h"
+#include "../../drivers/utils/adcs.h"
+#include "../../drivers/drv8833/drv8833_mtq.h"
+#include "../../drivers/reaction_wheels/rw_i2c.h"
 
 namespace {
 
@@ -253,12 +256,13 @@ extern "C" rtems_task watchdog_task(rtems_task_argument argument)
         } else {
             /*
              * At least one supervised task missed its deadline: latch fault,
-             * command torquers to safe zero (Coast/Hi-Z), and withhold IWDG
-             * refresh so hardware triggers a clean recovery reset.
+             * command torquers and reaction wheels to safe Coast/Sleep, and
+             * withhold IWDG refresh so hardware triggers a clean recovery reset.
              */
             latched_expired_mask |= expired_mask;
-            bdot_set_enabled(0U);
-            bdot_set_magnetic_dipole_am2(0.0f, 0.0f, 0.0f);
+            (void) adcs_set_mode(ADCS_MODE_SAFE);
+            drv8833_mtq_coast_all();
+            (void) rw_coast_all();
         }
 
         (void) rtems_task_wake_after(period_ticks);

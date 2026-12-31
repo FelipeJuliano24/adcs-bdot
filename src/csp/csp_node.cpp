@@ -39,7 +39,9 @@
 #include "adcs_csp.h"
 #include "csp_codec.h"
 #include "csp_packet.h"
-#include "../drivers/drv8210/drv8210_mtq.h"
+#include "../drivers/drv8833/drv8833_mtq.h"
+#include "../drivers/ehs/ehs_ctrl.h"
+#include "../drivers/reaction_wheels/rw_i2c.h"
 #include "../drivers/utils/adcs.h"
 #include "../drivers/telemetry/adcs_telemetry.h"
 #include "../rtems/tasks/orbit_prediction_task.h"
@@ -157,8 +159,9 @@ uint8_t execute_command(uint8_t command, const uint8_t *args, uint16_t length)
             if (length != 1U) {
                 return ADCS_CMD_RESULT_INVALID_LENGTH;
             }
-            adcs_set_mode(args[0]);
-            return ADCS_CMD_RESULT_OK;
+            return adcs_set_mode(args[0])
+                ? ADCS_CMD_RESULT_OK
+                : ADCS_CMD_RESULT_INVALID_ARGUMENT;
 
         case ADCS_CMD_SET_BDOT_GAIN:
         {
@@ -207,6 +210,40 @@ uint8_t execute_command(uint8_t command, const uint8_t *args, uint16_t length)
                 : ADCS_CMD_RESULT_INVALID_ARGUMENT;
         }
 
+        case ADCS_CMD_SET_RW_CMD:
+        {
+            if (length != ADCS_CMD_SET_RW_CMD_ARGS_SIZE) {
+                return ADCS_CMD_RESULT_INVALID_LENGTH;
+            }
+            const uint8_t rw_mode = args[0];
+            float target[3] = {0.0f, 0.0f, 0.0f};
+            memcpy(&target[0], &args[1], sizeof(float));
+            memcpy(&target[1], &args[5], sizeof(float));
+            memcpy(&target[2], &args[9], sizeof(float));
+            return adcs_set_rw_manual_cmd(rw_mode, target)
+                ? ADCS_CMD_RESULT_OK
+                : ADCS_CMD_RESULT_INVALID_ARGUMENT;
+        }
+
+        case ADCS_CMD_SET_EHS:
+        {
+            if (length != ADCS_CMD_SET_EHS_ARGS_SIZE) {
+                return ADCS_CMD_RESULT_INVALID_LENGTH;
+            }
+            if (args[0] > 1U || args[1] > 1U) {
+                return ADCS_CMD_RESULT_INVALID_ARGUMENT;
+            }
+            ehs_set_state(args[0] != 0U, args[1] != 0U);
+            return ADCS_CMD_RESULT_OK;
+        }
+
+        case ADCS_CMD_CLEAR_MTQ_FAULTS:
+            if (length != ADCS_CMD_CLEAR_MTQ_FAULTS_ARGS_SIZE) {
+                return ADCS_CMD_RESULT_INVALID_LENGTH;
+            }
+            drv8833_mtq_clear_faults();
+            return ADCS_CMD_RESULT_OK;
+
         default:
             return ADCS_CMD_RESULT_UNKNOWN_COMMAND;
     }
@@ -240,7 +277,7 @@ void report_parser_error(int status, uint16_t size)
 /*
  * CSP_PORT_REBOOT: standard libcsp 1.x reboot service.
  * Requires exact 4-byte big-endian CSP_REBOOT_MAGIC (0x80078007).
- * Places magnetorquers in safe Coast/Hi-Z before triggering Cortex-M4 reset.
+ * Places magnetorquers and reaction wheels in safe Coast before MCU reset.
  */
 void handle_reboot(const csp_packet_t *request)
 {
@@ -249,8 +286,9 @@ void handle_reboot(const csp_packet_t *request)
         return;
     }
 
-    adcs_set_bdot_enabled(0U);
-    drv8210_mtq_coast_all();
+    (void) adcs_set_mode(ADCS_MODE_SAFE);
+    drv8833_mtq_coast_all();
+    (void) rw_coast_all();
     (void) rtems_task_wake_after(2U);
     adcs_hw_system_reset();
 }
@@ -282,6 +320,51 @@ extern "C" void __attribute__((weak)) adcs_hw_system_reset(void)
     }
 }
 
+extern "C" void csp_node_handle_packet(const csp_packet_t *request)
+{
+    if (!request) {
+        return;
+    }
+
+    /* Traffic for other nodes on a shared link is not an error. */
+    if (request->destination != ADCS_CSP_ADDRESS &&
+        request->destination != CSP_BROADCAST_ADDRESS) {
+        return;
+    }
+
+    switch (request->destination_port) {
+
+        case CSP_PORT_PING:
+            handle_ping(request);
+            break;
+
+        case CSP_PORT_REBOOT:
+            handle_reboot(request);
+            break;
+
+        case CSP_PORT_UPTIME:
+            handle_uptime(request);
+            break;
+
+        case ADCS_CSP_PORT_HK:
+            handle_report_request(request, true);
+            break;
+
+        case ADCS_CSP_PORT_TM:
+            handle_report_request(request, false);
+            break;
+
+        case ADCS_CSP_PORT_CMD:
+            handle_command(request);
+            break;
+
+        default:
+            /* Unbound port: CSP drops it; report it for ground diagnosis. */
+            report_parser_error(CSP_PARSE_ERROR_PORT, request->length);
+            break;
+    }
+}
+
 extern "C" void csp_node_handle_frame(const uint8_t *frame, uint16_t size)
 {
     csp_packet_t request;
@@ -292,41 +375,5 @@ extern "C" void csp_node_handle_frame(const uint8_t *frame, uint16_t size)
         return;
     }
 
-    /* Traffic for other nodes on a shared link is not an error. */
-    if (request.destination != ADCS_CSP_ADDRESS &&
-        request.destination != CSP_BROADCAST_ADDRESS) {
-        return;
-    }
-
-    switch (request.destination_port) {
-
-        case CSP_PORT_PING:
-            handle_ping(&request);
-            break;
-
-        case CSP_PORT_REBOOT:
-            handle_reboot(&request);
-            break;
-
-        case CSP_PORT_UPTIME:
-            handle_uptime(&request);
-            break;
-
-        case ADCS_CSP_PORT_HK:
-            handle_report_request(&request, true);
-            break;
-
-        case ADCS_CSP_PORT_TM:
-            handle_report_request(&request, false);
-            break;
-
-        case ADCS_CSP_PORT_CMD:
-            handle_command(&request);
-            break;
-
-        default:
-            /* Unbound port: CSP drops it; report it for ground diagnosis. */
-            report_parser_error(CSP_PARSE_ERROR_PORT, size);
-            break;
-    }
+    csp_node_handle_packet(&request);
 }

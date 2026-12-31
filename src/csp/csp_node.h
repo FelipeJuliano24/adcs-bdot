@@ -3,14 +3,21 @@
 
 #include <stdint.h>
 
+#include "csp_packet.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /*
- * Decodes one raw CSP frame received from the OBDH link (already stripped of
- * KISS framing), routes it by destination port and queues any reply.
- * Must run in task context.
+ * Routes a decoded/reassembled CSP v1 packet (e.g. from CAN/CFP) by
+ * destination port and queues any reply on queue_tx.  Must run in task context.
+ */
+void csp_node_handle_packet(const csp_packet_t *request);
+
+/*
+ * Decodes one raw CSP frame ([header | data | CRC32]), routes it by
+ * destination port and queues any reply.  Must run in task context.
  */
 void csp_node_handle_frame(const uint8_t *frame, uint16_t size);
 
