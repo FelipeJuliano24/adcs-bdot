@@ -5563,7 +5563,7 @@
 	)
 	(polyline
 		(pts
-			(xy 120 36) (xy 224 36) (xy 224 96) (xy 120 96) (xy 120 36)
+			(xy 120 29) (xy 224 29) (xy 224 96) (xy 120 96) (xy 120 29)
 		)
 		(stroke
 			(width 0.254)
@@ -5574,7 +5574,7 @@
 	)
 	(text "U23: 24-BIT DELTA-SIGMA ADC (ADS1257IRGWT, SPI3)"
 		(exclude_from_sim no)
-		(at 122 37.5 0)
+		(at 122 30.5 0)
 		(effects
 			(font
 				(size 1.16 1.16)
@@ -5621,7 +5621,7 @@
 	)
 	(polyline
 		(pts
-			(xy 18 154) (xy 172 154) (xy 172 194) (xy 18 194) (xy 18 154)
+			(xy 18 151) (xy 172 151) (xy 172 194) (xy 18 194) (xy 18 151)
 		)
 		(stroke
 			(width 0.254)
@@ -5632,7 +5632,7 @@
 	)
 	(text "COARSE SUN SENSOR & ADS1257 DESIGN NOTES (TI SBAS359)"
 		(exclude_from_sim no)
-		(at 20 155.5 0)
+		(at 20 152.5 0)
 		(effects
 			(font
 				(size 1.16 1.16)
@@ -5645,7 +5645,7 @@
 	)
 	(text "- Input Buffer MUST BE DISABLED (BUFEN = 0): AIN3 is tied to AGND via R53 (301 Ohm),\n  which is outside the buffered common-mode range [AGND+0.5V .. AVDD-1.5V].\n- Series SPI Damping: R63..R68 (50 Ohm) limit ringing on 7.68 MHz CLKIN (PB8 TIM10_CH1)\n  and SPI3 lines (PC10/11/12, PA15 CS, PD1 SS_INT active-low DRDY).\n- Differential Conversion: V_in = (raw_24b / 2^23) * (2 * 2.500 V / PGA) | Self-cal: SELFOCAL."
 		(exclude_from_sim no)
-		(at 20 169.5 0)
+		(at 20 171 0)
 		(effects
 			(font
 				(size 1 1)

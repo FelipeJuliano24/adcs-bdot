@@ -7490,7 +7490,7 @@
 	)
 	(polyline
 		(pts
-			(xy 223 72) (xy 283 72) (xy 283 125) (xy 223 125) (xy 223 72)
+			(xy 223 66) (xy 284 66) (xy 284 126) (xy 223 126) (xy 223 66)
 		)
 		(stroke
 			(width 0.254)
@@ -7501,7 +7501,7 @@
 	)
 	(text "POWER DECOUPLING & VCAP"
 		(exclude_from_sim no)
-		(at 225 73.2 0)
+		(at 225 67.5 0)
 		(effects
 			(font
 				(size 1.35 1.35)

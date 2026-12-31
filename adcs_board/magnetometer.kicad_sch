@@ -18665,12 +18665,12 @@
 		)
 		(uuid "0498ca7d-9172-51cc-b380-a2998c5d251f")
 	)
-	(text "U32: 8V GATE DRIVER (UCC27524A)"
+	(text "U32: 8V GATE DRIVER"
 		(exclude_from_sim no)
-		(at 98 100.2 0)
+		(at 122 100.2 0)
 		(effects
 			(font
-				(size 1.04 1.04)
+				(size 1.02 1.02)
 				(bold yes)
 				(color 130 65 15 1)
 			)
@@ -18694,7 +18694,7 @@
 		(at 22 107.2 0)
 		(effects
 			(font
-				(size 1.04 1.04)
+				(size 1.02 1.02)
 				(bold yes)
 				(color 25 65 130 1)
 			)

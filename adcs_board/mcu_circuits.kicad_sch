@@ -19144,7 +19144,7 @@
 	)
 	(polyline
 		(pts
-			(xy 14 14) (xy 72 14) (xy 72 56) (xy 14 56) (xy 14 14)
+			(xy 14 14) (xy 72 14) (xy 72 58) (xy 14 58) (xy 14 14)
 		)
 		(stroke
 			(width 0.254)
@@ -19155,10 +19155,10 @@
 	)
 	(text "AMS1117-3.3 LDO: +5V -> +3V3\nC52/C54 22uF bulk; D6 green PWR LED"
 		(exclude_from_sim no)
-		(at 16 50 0)
+		(at 26 51.5 0)
 		(effects
 			(font
-				(size 1.04 1.04)
+				(size 1 1)
 				(color 70 55 55 1)
 			)
 			(justify left top)
@@ -19167,7 +19167,7 @@
 	)
 	(polyline
 		(pts
-			(xy 14 60) (xy 72 60) (xy 72 105) (xy 14 105) (xy 14 60)
+			(xy 14 60.5) (xy 72 60.5) (xy 72 105) (xy 14 105) (xy 14 60.5)
 		)
 		(stroke
 			(width 0.254)
@@ -19178,10 +19178,10 @@
 	)
 	(text "J6: +5V/+3V3, CAN,\nenable_ehs (PC7),\nboot_ehs (PC8)"
 		(exclude_from_sim no)
-		(at 48 65 0)
+		(at 52 64 0)
 		(effects
 			(font
-				(size 1 1)
+				(size 0.98 0.98)
 				(color 55 65 85 1)
 			)
 			(justify left top)
@@ -19201,10 +19201,10 @@
 	)
 	(text "ASFL1-8.000MHZ active oscillator -> STM32 PH0 (HSE Bypass -> 76.8 MHz)"
 		(exclude_from_sim no)
-		(at 16 134.5 0)
+		(at 16 134.8 0)
 		(effects
 			(font
-				(size 1 1)
+				(size 0.98 0.98)
 				(color 95 60 20 1)
 			)
 			(justify left top)
@@ -19213,7 +19213,7 @@
 	)
 	(polyline
 		(pts
-			(xy 14 142) (xy 122 142) (xy 122 208) (xy 14 208) (xy 14 142)
+			(xy 14 142) (xy 122 142) (xy 122 218) (xy 14 218) (xy 14 142)
 		)
 		(stroke
 			(width 0.254)
@@ -19224,7 +19224,7 @@
 	)
 	(text "- J5 (6-pin Molex): Coarse Sun Sensor (SS_AIN0, SS_AIN1) + CAN tap + +3V3/GND\n- J7 (6-pin Molex): 3-Axis Magnetorquer Coils (X/X2, Y/Y2, Z/Z2 from U30/U31)\n- J8 (4-pin Samtec): SWD programming header (+3V3, SWDIO, SWDCLK, GND)\n- H5..H8: 4x CubeSat M3 mechanical mounting holes"
 		(exclude_from_sim no)
-		(at 16 193 0)
+		(at 16 201.5 0)
 		(effects
 			(font
 				(size 1 1)
@@ -19247,10 +19247,10 @@
 	)
 	(text "U1 MCP2515 (SPI4: PE2/5/6, PE4 CS)\nY1 = 8 MHz (C2/C3=22pF) -> 500 kbps\nCNF1=0x00, CNF2=0x91, CNF3=0x01\nU22 SN65HVD230DR | R2 120R + JP1"
 		(exclude_from_sim no)
-		(at 97 50 0)
+		(at 106 54 0)
 		(effects
 			(font
-				(size 1 1)
+				(size 0.98 0.98)
 				(color 20 70 95 1)
 			)
 			(justify left top)
@@ -19259,7 +19259,7 @@
 	)
 	(polyline
 		(pts
-			(xy 169 13) (xy 290 13) (xy 290 55) (xy 169 55) (xy 169 13)
+			(xy 169 13) (xy 290 13) (xy 290 55.5) (xy 169 55.5) (xy 169 13)
 		)
 		(stroke
 			(width 0.254)
@@ -19268,12 +19268,12 @@
 		)
 		(uuid "d7cf2ba5-1684-52db-b7f3-390336c6a23d")
 	)
-	(text "A3G4250D (I2C3 400 kHz: PA8 SCL, PC9 SDA, R54/R7 4.7k PU)\nCS=HIGH (R98 10k) -> I2C mode | SA0=LOW (R99 10k) -> addr 0x68"
+	(text "A3G4250D (I2C3 400 kHz: PA8/PC9, R54/R7 4.7k PU)\nCS=HIGH (R98 10k) -> I2C | SA0=LOW (R99 10k) -> 0x68"
 		(exclude_from_sim no)
-		(at 172 49 0)
+		(at 214 48 0)
 		(effects
 			(font
-				(size 1 1)
+				(size 0.98 0.98)
 				(color 25 85 40 1)
 			)
 			(justify left top)
@@ -19282,7 +19282,7 @@
 	)
 	(polyline
 		(pts
-			(xy 168 57) (xy 290 57) (xy 290 117) (xy 168 117) (xy 168 57)
+			(xy 168 57.5) (xy 290 57.5) (xy 290 117) (xy 168 117) (xy 168 57.5)
 		)
 		(stroke
 			(width 0.254)
@@ -19291,12 +19291,12 @@
 		)
 		(uuid "ae90d11a-8ecf-5da7-ae6a-f5199b0d872f")
 	)
-	(text "U20 TMCS1101A3B: 200 mV/A, Vzero=1.65V -> PB1 (ADC1_IN9)\nRight: U19 PLLFILT (R32/C70/C71) | Bottom: R97..R99 10k PU/PD"
+	(text "U20 TMCS1101A3B: 200 mV/A, Vzero=1.65V -> PB1\nRight: U19 PLLFILT | Bottom: R97..R99 10k PU/PD"
 		(exclude_from_sim no)
-		(at 172 88 0)
+		(at 204 97.5 0)
 		(effects
 			(font
-				(size 1 1)
+				(size 0.98 0.98)
 				(color 95 60 20 1)
 			)
 			(justify left top)
@@ -19316,7 +19316,7 @@
 	)
 	(polyline
 		(pts
-			(xy 126 150) (xy 178 150) (xy 178 185) (xy 126 185) (xy 126 150)
+			(xy 126 150) (xy 178 150) (xy 178 187) (xy 126 187) (xy 126 150)
 		)
 		(stroke
 			(width 0.254)
@@ -19327,10 +19327,10 @@
 	)
 	(text "Ferrite bead FB2 isolates VDDA"
 		(exclude_from_sim no)
-		(at 128 180.5 0)
+		(at 128 182 0)
 		(effects
 			(font
-				(size 1 1)
+				(size 0.98 0.98)
 				(color 55 65 85 1)
 			)
 			(justify left top)
@@ -19339,7 +19339,7 @@
 	)
 	(polyline
 		(pts
-			(xy 198 119) (xy 272 119) (xy 272 163) (xy 198 163) (xy 198 119)
+			(xy 198 119) (xy 272 119) (xy 272 165) (xy 198 165) (xy 198 119)
 		)
 		(stroke
 			(width 0.254)
@@ -19350,10 +19350,10 @@
 	)
 	(text "SPI1 (PA4..7) + R26..R31 10k pull-ups\nHardware reserved (driver skipped in Rev. 2 FW)"
 		(exclude_from_sim no)
-		(at 200 156 0)
+		(at 200 157.5 0)
 		(effects
 			(font
-				(size 1 1)
+				(size 0.98 0.98)
 				(color 65 70 85 1)
 			)
 			(justify left top)
@@ -19385,7 +19385,7 @@
 	)
 	(polyline
 		(pts
-			(xy 296 102) (xy 405 102) (xy 405 174) (xy 296 174) (xy 296 102)
+			(xy 296 102) (xy 405 102) (xy 405 178) (xy 296 178) (xy 296 102)
 		)
 		(stroke
 			(width 0.254)
@@ -19396,7 +19396,7 @@
 	)
 	(text "BENCH DEBUG HEADER (J10, 4-PIN SAMTEC MTLW-104)\n- Pin 1: NRST (STM32 active-low reset, shared with C1)\n- Pin 2: DEBUG_UART_TX (PD5 USART2_TX, 115200 8N1)\n- Pin 3: DEBUG_UART_RX (PD6 USART2_RX)\n- Pin 4: GND | Enabled via -DADCS_ENABLE_DEBUG_CONSOLE"
 		(exclude_from_sim no)
-		(at 299 154 0)
+		(at 299 160 0)
 		(effects
 			(font
 				(size 1.04 1.04)
@@ -19408,7 +19408,7 @@
 	)
 	(polyline
 		(pts
-			(xy 296 180) (xy 405 180) (xy 405 248) (xy 296 248) (xy 296 180)
+			(xy 296 182) (xy 405 182) (xy 405 249) (xy 296 249) (xy 296 182)
 		)
 		(stroke
 			(width 0.254)
@@ -19419,7 +19419,7 @@
 	)
 	(text "PCB & ASSEMBLY DESIGN NOTES (REV. 2)"
 		(exclude_from_sim no)
-		(at 299 182 0)
+		(at 299 184 0)
 		(effects
 			(font
 				(size 1.28 1.28)
@@ -19432,7 +19432,7 @@
 	)
 	(text "1. CAN Termination: Populate R2 (120 Ohm). Close JP1 only when ADCS\n   sits at an electrical end of the CubeSat CAN bus.\n2. Analog Isolation: Keep FB2 + C62/C64/C67 close to STM32 VDDA/VREF+.\n3. CAN Crystal: Y1 = ABLS-8.000MHZ-B2-T (8 MHz, CL=18pF, C2/C3=22pF).\n   Place crystal and load capacitors tightly next to U1 OSC1/OSC2.\n4. RW Connector J9: Edge-mounted top edge (5.43 mm setback matching\n   J5/J7); pull-ups R103..R106 placed immediately below pins 1..4.\n5. Debug Header J10: Aligned directly below SWD header J8 on right edge.\n   Optional DNP for flight build if bench UART is not required.\n6. Unused microSD (J1): SPI1 pins reserved; pull-ups prevent floating."
 		(exclude_from_sim no)
-		(at 299 186.5 0)
+		(at 299 188.5 0)
 		(effects
 			(font
 				(size 1.06 1.06)

@@ -8282,7 +8282,7 @@
 	)
 	(polyline
 		(pts
-			(xy 20 25) (xy 167 25) (xy 167 82) (xy 20 82) (xy 20 25)
+			(xy 20 25) (xy 168.5 25) (xy 168.5 82) (xy 20 82) (xy 20 25)
 		)
 		(stroke
 			(width 0.254)
@@ -8296,7 +8296,7 @@
 		(at 22 26.5 0)
 		(effects
 			(font
-				(size 1.15 1.15)
+				(size 1.12 1.12)
 				(bold yes)
 				(color 150 35 35 1)
 			)
@@ -8306,7 +8306,7 @@
 	)
 	(polyline
 		(pts
-			(xy 20 83.5) (xy 167 83.5) (xy 167 125.5) (xy 20 125.5) (xy 20 83.5)
+			(xy 20 83.5) (xy 168.5 83.5) (xy 168.5 125.5) (xy 20 125.5) (xy 20 83.5)
 		)
 		(stroke
 			(width 0.254)
@@ -8317,10 +8317,10 @@
 	)
 	(text "U31: Y & Z-AXIS H-BRIDGE (Bridge A = Y PD14/15 | Bridge B = Z PD12/13 TIM4)"
 		(exclude_from_sim no)
-		(at 22 84.5 0)
+		(at 22 118.5 0)
 		(effects
 			(font
-				(size 1.15 1.15)
+				(size 1.12 1.12)
 				(bold yes)
 				(color 150 35 35 1)
 			)
@@ -8330,7 +8330,7 @@
 	)
 	(polyline
 		(pts
-			(xy 20 127) (xy 167 127) (xy 167 152) (xy 20 152) (xy 20 127)
+			(xy 20 127) (xy 168.5 127) (xy 168.5 152) (xy 20 152) (xy 20 127)
 		)
 		(stroke
 			(width 0.254)
@@ -8344,7 +8344,7 @@
 		(at 22 128.2 0)
 		(effects
 			(font
-				(size 1.06 1.06)
+				(size 1.04 1.04)
 				(bold yes)
 				(color 25 70 130 1)
 			)
@@ -8354,7 +8354,7 @@
 	)
 	(polyline
 		(pts
-			(xy 170 15) (xy 282 15) (xy 282 132) (xy 170 132) (xy 170 15)
+			(xy 170.5 15) (xy 282 15) (xy 282 132) (xy 170.5 132) (xy 170.5 15)
 		)
 		(stroke
 			(width 0.254)
