@@ -25,8 +25,8 @@
  *        layer (RM0383 Section 11, TI SBOS915).
  *
  * Channels on the ADCS Rev. 2 board:
- *   - ADCS_ADC_CH_COIL_X : PB0 (ADC1_IN8)  <- U2  (currentcoilx)
- *   - ADCS_ADC_CH_COIL_Y : PC5 (ADC1_IN15) <- U3  (currentcoily)
+ *   - ADCS_ADC_CH_COIL_X : PC5 (ADC1_IN15) <- U2  (currentcoilx)
+ *   - ADCS_ADC_CH_COIL_Y : PB0 (ADC1_IN8)  <- U3  (currentcoily)
  *   - ADCS_ADC_CH_COIL_Z : PC4 (ADC1_IN14) <- U4  (currentcoilz)
  *   - ADCS_ADC_CH_BUS_5V : PB1 (ADC1_IN9)  <- U20 (currentin, +5 V rail)
  *

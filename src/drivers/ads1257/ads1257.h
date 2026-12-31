@@ -34,7 +34,7 @@
  *
  * Used by both ADS1257 devices on the ADCS Rev. 2 board:
  *   - ADS1257_DEV_MAG (U28 on SPI5, PE11 CS, PE9 DRDY, PE10 7.68 MHz)
- *   - ADS1257_DEV_SUN (U23 on SPI3, PA15 CS, PD0 DRDY, PB8  7.68 MHz)
+ *   - ADS1257_DEV_SUN (U23 on SPI3, PA15 CS, PD1 DRDY, PB8  7.68 MHz)
  */
 
 #ifndef ADS1257_H

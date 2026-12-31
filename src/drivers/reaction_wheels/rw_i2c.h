@@ -21,7 +21,7 @@
  */
 
 /**
- * \brief Reaction Wheels I2C1 master driver with RW_EN (PD1), RW_FAULT (PD2),
+ * \brief Reaction Wheels I2C1 master driver with RW_EN (PD2), RW_FAULT (PD3),
  *        CRC-8 frame validation and graceful offline degradation.
  */
 
@@ -86,7 +86,7 @@ typedef struct {
 } rw_telemetry_t;
 
 /*
- * Initialises RW_EN (PD1), RW_FAULT (PD2), I2C1, and probes RW_REG_ID_STATUS.
+ * Initialises RW_EN (PD2), RW_FAULT (PD3), I2C1, and probes RW_REG_ID_STATUS.
  * Returns 0 if the RW board answered with WHO_AM_I=0x52, -1 if offline
  * (graceful degradation: ADCS keeps operating normally without RW board).
  */
@@ -101,7 +101,7 @@ bool rw_coast_all(void);
 /* Polls RW_REG_TELEMETRY (0x20) + RW_FAULT pin and updates thread-safe cache. */
 bool rw_poll_telemetry(void);
 
-/* Power-cycles RW_EN (PD1) LOW -> HIGH and re-probes the RW controller. */
+/* Power-cycles RW_EN (PD2) LOW -> HIGH and re-probes the RW controller. */
 bool rw_power_cycle_recovery(void);
 
 /* Thread-safe telemetry & FDIR accessors for bdot_task and housekeeping_task. */

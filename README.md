@@ -17,14 +17,14 @@
 This firmware targets the **STM32F411VCT6 ADCS Rev. 2** board running **RTEMS 6**:
 
 - **Clock tree (`src/board/stm32f411_clock.cpp`):** `8.000 MHz` HSE Bypass (`PH0`) → PLL `76.8 MHz` SYSCLK (`PCLK1 = 38.4 MHz`, `PCLK2 = 76.8 MHz`) with exact `7.68 MHz` (50% duty) timer clocks for both `ADS1257` ADCs (`PE10` `TIM1_CH2N` and `PB8` `TIM10_CH1`).
-- **OBDH link (`src/drivers/can/mcp2515.cpp`, `src/csp/csp_cfp.cpp`):** CAN 2.0B via `MCP2515` (`SPI4`: `PE2/PE5/PE6`, `PE4` CS, `PE3` `EXTI3` INT, `PC13` RESET, `16 MHz` crystal) + `SN65HVD230DR`, default **500 kbps** (`-DMCP2515_CAN_BITRATE_BPS=500000UL`; presets `125k / 250k / 500k / 1M`).
+- **OBDH link (`src/drivers/can/mcp2515.cpp`, `src/csp/csp_cfp.cpp`):** CAN 2.0B via `MCP2515` (`SPI4`: `PE2/PE5/PE6`, `PE4` CS, `PE3` `EXTI3` INT, `PC13` RESET, `Y1 = 8 MHz` crystal) + `SN65HVD230DR`, default **500 kbps** (`-DMCP2515_CAN_BITRATE_BPS=500000UL`; presets `125k / 250k / 500k` @ `8 MHz`, plus `1M` @ `16 MHz`).
 - **Gyroscope (`src/drivers/a3g4250d/a3g4250d.cpp`):** `A3G4250D` on `I2C3` (`PA8/PC9`, `400 kHz`, addr `0x68`, `PA10` CS=HIGH, `PA9` SA0=LOW), with embedded die-temperature readout and FDIR.
 - **Magnetometer (`src/drivers/hmc100x/hmc100x_mag.cpp`, `src/drivers/ads1257/ads1257.cpp`):** `HMC1002` (X/Y) + `HMC1001` (Z) + `LM324` + `U28 ADS1257` (`SPI5`: `PE12/13/14`, `PE11` CS, `PE9` DRDY, `BUFEN=0`) with 8 V Set/Reset chopping (`PD11` / `PC6`).
-- **Magnetorquers (`src/drivers/drv8833/drv8833_mtq.cpp`, `src/drivers/stm32f411_adc.cpp`):** `2× DRV8833RTYR` (`20 kHz` slow-decay PWM: X on `PA0/PA1` `TIM2_CH1/2`, Y on `PD12/13` `TIM4_CH1/2`, Z on `PD14/15` `TIM4_CH3/4`; `PB12/PD10` `nSLEEP`, `PD8/PD9` `nFAULT`) with closed-loop `TMCS1101A3B` current supervision via `ADC1` (`PB0/PC5/PC4/PB1`).
-- **Coarse Sun Sensor (`src/drivers/sun_sensor/coarse_sun_sensor.cpp`):** `U23 ADS1257` on `SPI3` (`PC10/11/12`, `PA15` CS, `PD0` DRDY, `BUFEN=0`).
-- **Reaction Wheels (`src/drivers/reaction_wheels/rw_i2c.cpp`, `rw_i2c_protocol.h`):** `I2C1` (`PB6/PB7`, `400 kHz`, addr `0x42`, `PD1` `RW_EN`, `PD2` `RW_FAULT`), CRC-8/SMBUS protected protocol, rate-damping control, magnetic momentum dumping, and graceful degradation when absent.
+- **Magnetorquers (`src/drivers/drv8833/drv8833_mtq.cpp`, `src/drivers/stm32f411_adc.cpp`):** `2× DRV8833RTYR` (`20 kHz` slow-decay PWM: X on `U30` `PA0/PA1` `TIM2_CH1/2`, Y on `U31` `PD14/15` `TIM4_CH3/4`, Z on `U31` `PD12/13` `TIM4_CH1/2`; `PB12/PD10` `nSLEEP`, `PD8/PD9` `nFAULT`) with closed-loop `TMCS1101A3B` current supervision via `ADC1` (`PC5` X, `PB0` Y, `PC4` Z, `PB1` +5 V).
+- **Coarse Sun Sensor (`src/drivers/sun_sensor/coarse_sun_sensor.cpp`):** `U23 ADS1257` on `SPI3` (`PC10/11/12`, `PA15` CS, `PD1` `SS_INT` DRDY, `BUFEN=0`).
+- **Reaction Wheels (`src/drivers/reaction_wheels/rw_i2c.cpp`, `rw_i2c_protocol.h`):** `J9` `I2C1` (`PB6/PB7`, `400 kHz`, addr `0x42`, `PD2` `RW_EN`, `PD3` `RW_FAULT`), CRC-8/SMBUS protected protocol, rate-damping control, magnetic momentum dumping, and graceful degradation when absent.
 - **EHS Control (`src/drivers/ehs/ehs_ctrl.cpp`):** `PC7` (`enable_ehs`) and `PC8` (`boot_ehs`), initialised LOW at boot.
-- **Optional Bench Debug UART (`src/drivers/uart/debug_uart2.cpp`):** `USART2` (`PD5/PD6`), compiled as no-op unless `-DADCS_ENABLE_DEBUG_CONSOLE` is defined.
+- **Optional Bench Debug UART (`src/drivers/uart/debug_uart2.cpp`):** `J10` `USART2` (`PD5/PD6` + `NRST`), compiled as no-op unless `-DADCS_ENABLE_DEBUG_CONSOLE` is defined.
 - **microSD (`SPI1` `PA4..7`):** Reserved in hardware (`src/board/adcs_v2_pinout.h`), driver omitted by design.
 
 ### CAN telemetry and telecommands (CSP v1 over CFP)
@@ -36,7 +36,7 @@ The ADCS is a **CSP v1** node (`src/csp/`) wire-compatible with `libcsp 1.x` CAN
 | ADCS address | `4` | `ADCS_CSP_ADDRESS` |
 | OBDH address | `1` | `ADCS_CSP_OBDH_ADDRESS` |
 | CAN bitrate | `500000 bps` | `MCP2515_CAN_BITRATE_BPS` |
-| MCP2515 crystal | `16000000 Hz` | `MCP2515_FOSC_HZ` |
+| MCP2515 crystal | `8000000 Hz` | `MCP2515_FOSC_HZ` |
 
 | Port | Service | Request → reply |
 | --- | --- | --- |

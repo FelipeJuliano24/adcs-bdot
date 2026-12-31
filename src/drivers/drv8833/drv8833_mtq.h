@@ -37,9 +37,9 @@
  *   - Texas Instruments TMCS1101 Datasheet (SBOS915): 200 mV/A via STM32F411 ADC1.
  *
  * ADCS Rev. 2 pinout (src/board/adcs_v2_pinout.h):
- *   - X (U30 Bridge A): PA0/PA1 (TIM2_CH1/2, AF01), nSLEEP PB12, nFAULT PD8
- *   - Y (U30 Bridge B): PD12/PD13 (TIM4_CH1/2, AF02), nSLEEP PB12, nFAULT PD8
- *   - Z (U31 Bridge A): PD14/PD15 (TIM4_CH3/4, AF02), nSLEEP PD10, nFAULT PD9
+ *   - X (U30 Bridge A): PA0/PA1   (TIM2_CH1/2, AF01), nSLEEP PB12, nFAULT PD8
+ *   - Y (U31 Bridge A): PD14/PD15 (TIM4_CH3/4, AF02), nSLEEP PD10, nFAULT PD9
+ *   - Z (U31 Bridge B): PD12/PD13 (TIM4_CH1/2, AF02), nSLEEP PD10, nFAULT PD9
  */
 
 #ifndef DRV8833_MTQ_H
@@ -130,8 +130,8 @@
 
 /* Fault bitmask reported by drv8833_mtq_get_fault_mask(). */
 #define DRV8833_FAULT_NONE             0x00U
-#define DRV8833_FAULT_U30_HW_NFAULT    (1U << 0U) /* U30 (X/Y) nFAULT LOW */
-#define DRV8833_FAULT_U31_HW_NFAULT    (1U << 1U) /* U31 (Z)   nFAULT LOW */
+#define DRV8833_FAULT_U30_HW_NFAULT    (1U << 0U) /* U30 (X)   nFAULT LOW */
+#define DRV8833_FAULT_U31_HW_NFAULT    (1U << 1U) /* U31 (Y/Z) nFAULT LOW */
 #define DRV8833_FAULT_OVERCURRENT_X    (1U << 2U)
 #define DRV8833_FAULT_OVERCURRENT_Y    (1U << 3U)
 #define DRV8833_FAULT_OVERCURRENT_Z    (1U << 4U)

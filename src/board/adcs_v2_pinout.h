@@ -152,9 +152,9 @@
 #define ADCS_CAN_RESET_PORT       ADCS_GPIO_PORT_C /* PC13, active-low RESET */
 #define ADCS_CAN_RESET_PIN        13U
 
-/* MCP2515 external crystal (Y1 = 16 MHz) and configurable CAN bitrate. */
+/* MCP2515 external crystal (Y1 = ABLS-8.000MHZ-B2-T, 8 MHz) and CAN bitrate. */
 #ifndef MCP2515_FOSC_HZ
-#define MCP2515_FOSC_HZ           16000000UL
+#define MCP2515_FOSC_HZ           8000000UL
 #endif
 
 #ifndef MCP2515_CAN_BITRATE_BPS
@@ -236,36 +236,36 @@
 #endif
 #define ADCS_MTQ_X_TIM_AF         1U /* AF01 = TIM2 */
 
-/* Y-axis (U30 Bridge B): PD12/PD13 (TIM4_CH1/2, AF02). */
-#define ADCS_MTQ_Y_IN1_PORT       ADCS_GPIO_PORT_D /* PD12, TIM4_CH1 AF02 */
-#define ADCS_MTQ_Y_IN1_PIN        12U
-#define ADCS_MTQ_Y_IN2_PORT       ADCS_GPIO_PORT_D /* PD13, TIM4_CH2 AF02 */
-#define ADCS_MTQ_Y_IN2_PIN        13U
+/* Y-axis (U31 Bridge A): PD14/PD15 (TIM4_CH3/4, AF02). */
+#define ADCS_MTQ_Y_IN1_PORT       ADCS_GPIO_PORT_D /* PD14, TIM4_CH3 AF02 (AIN1u8) */
+#define ADCS_MTQ_Y_IN1_PIN        14U
+#define ADCS_MTQ_Y_IN2_PORT       ADCS_GPIO_PORT_D /* PD15, TIM4_CH4 AF02 (AIN2u8) */
+#define ADCS_MTQ_Y_IN2_PIN        15U
 
-/* Z-axis (U31 Bridge A): PD14/PD15 (TIM4_CH3/4, AF02). */
-#define ADCS_MTQ_Z_IN1_PORT       ADCS_GPIO_PORT_D /* PD14, TIM4_CH3 AF02 */
-#define ADCS_MTQ_Z_IN1_PIN        14U
-#define ADCS_MTQ_Z_IN2_PORT       ADCS_GPIO_PORT_D /* PD15, TIM4_CH4 AF02 */
-#define ADCS_MTQ_Z_IN2_PIN        15U
+/* Z-axis (U31 Bridge B): PD12/PD13 (TIM4_CH1/2, AF02). */
+#define ADCS_MTQ_Z_IN1_PORT       ADCS_GPIO_PORT_D /* PD12, TIM4_CH1 AF02 (BIN1u8) */
+#define ADCS_MTQ_Z_IN1_PIN        12U
+#define ADCS_MTQ_Z_IN2_PORT       ADCS_GPIO_PORT_D /* PD13, TIM4_CH2 AF02 (BIN2u8) */
+#define ADCS_MTQ_Z_IN2_PIN        13U
 #define ADCS_MTQ_YZ_TIM_AF        2U /* AF02 = TIM4 */
 
 /* DRV8833 control/fault GPIOs (nSLEEP active HIGH, nFAULT active LOW open-drain). */
-#define ADCS_MTQ_U30_NSLEEP_PORT  ADCS_GPIO_PORT_B /* PB12: U30 (X/Y) nSLEEP */
+#define ADCS_MTQ_U30_NSLEEP_PORT  ADCS_GPIO_PORT_B /* PB12: U30 (X)   nSLEEP */
 #define ADCS_MTQ_U30_NSLEEP_PIN   12U
-#define ADCS_MTQ_U31_NSLEEP_PORT  ADCS_GPIO_PORT_D /* PD10: U31 (Z)   nSLEEP */
+#define ADCS_MTQ_U31_NSLEEP_PORT  ADCS_GPIO_PORT_D /* PD10: U31 (Y/Z) nSLEEP */
 #define ADCS_MTQ_U31_NSLEEP_PIN   10U
-#define ADCS_MTQ_U30_NFAULT_PORT  ADCS_GPIO_PORT_D /* PD8:  U30 (X/Y) nFAULT */
+#define ADCS_MTQ_U30_NFAULT_PORT  ADCS_GPIO_PORT_D /* PD8:  U30 (X)   nFAULT */
 #define ADCS_MTQ_U30_NFAULT_PIN   8U
-#define ADCS_MTQ_U31_NFAULT_PORT  ADCS_GPIO_PORT_D /* PD9:  U31 (Z)   nFAULT */
+#define ADCS_MTQ_U31_NFAULT_PORT  ADCS_GPIO_PORT_D /* PD9:  U31 (Y/Z) nFAULT */
 #define ADCS_MTQ_U31_NFAULT_PIN   9U
 
 /* ========================================================================= */
 /* 7. ADC1 Current Sensing (4x TMCS1101A3B: 200 mV/A, Vzero = 0.5 * VDDA)    */
 /* ========================================================================= */
 
-#define ADCS_ADC_COIL_X_PORT      ADCS_GPIO_PORT_B /* PB0: ADC1_IN8  (currentcoilx, U2) */
-#define ADCS_ADC_COIL_X_PIN       0U
-#define ADCS_ADC_COIL_X_CH        8U
+#define ADCS_ADC_COIL_X_PORT      ADCS_GPIO_PORT_C /* PC5: ADC1_IN15 (currentcoilx, U2) */
+#define ADCS_ADC_COIL_X_PIN       5U
+#define ADCS_ADC_COIL_X_CH        15U
 
 #define ADCS_ADC_BUS_5V_PORT      ADCS_GPIO_PORT_B /* PB1: ADC1_IN9  (currentin,    U20) */
 #define ADCS_ADC_BUS_5V_PIN       1U
@@ -275,9 +275,9 @@
 #define ADCS_ADC_COIL_Z_PIN       4U
 #define ADCS_ADC_COIL_Z_CH        14U
 
-#define ADCS_ADC_COIL_Y_PORT      ADCS_GPIO_PORT_C /* PC5: ADC1_IN15 (currentcoily, U3) */
-#define ADCS_ADC_COIL_Y_PIN       5U
-#define ADCS_ADC_COIL_Y_CH        15U
+#define ADCS_ADC_COIL_Y_PORT      ADCS_GPIO_PORT_B /* PB0: ADC1_IN8  (currentcoily, U3) */
+#define ADCS_ADC_COIL_Y_PIN       0U
+#define ADCS_ADC_COIL_Y_CH        8U
 
 #ifndef ADCS_ADC_VDDA_VOLTS
 #define ADCS_ADC_VDDA_VOLTS       3.3f
@@ -297,8 +297,8 @@
 
 #define ADCS_SUN_CS_PORT          ADCS_GPIO_PORT_A /* PA15, GPIO output CS */
 #define ADCS_SUN_CS_PIN           15U
-#define ADCS_SUN_DRDY_PORT        ADCS_GPIO_PORT_D /* PD0,  active-low DRDY input */
-#define ADCS_SUN_DRDY_PIN         0U
+#define ADCS_SUN_DRDY_PORT        ADCS_GPIO_PORT_D /* PD1,  active-low SS_INT DRDY input */
+#define ADCS_SUN_DRDY_PIN         1U
 #define ADCS_SUN_CLK_PORT         ADCS_GPIO_PORT_B /* PB8,  TIM10_CH1 AF03 (7.68 MHz) */
 #define ADCS_SUN_CLK_PIN          8U
 #define ADCS_SUN_CLK_AF           3U
@@ -321,10 +321,10 @@
 #define ADCS_RW_I2C_ADDR_7BIT     0x42U
 #endif
 
-#define ADCS_RW_EN_PORT           ADCS_GPIO_PORT_D /* PD1: active-high RW power/enable */
-#define ADCS_RW_EN_PIN            1U
-#define ADCS_RW_FAULT_PORT        ADCS_GPIO_PORT_D /* PD2: active-low open-drain fault */
-#define ADCS_RW_FAULT_PIN         2U
+#define ADCS_RW_EN_PORT           ADCS_GPIO_PORT_D /* PD2: active-high RW power/enable */
+#define ADCS_RW_EN_PIN            2U
+#define ADCS_RW_FAULT_PORT        ADCS_GPIO_PORT_D /* PD3: active-low open-drain fault */
+#define ADCS_RW_FAULT_PIN         3U
 
 /* ========================================================================= */
 /* 10. EHS Interface (J6), Reserved microSD (SPI1) and Optional Debug UART2  */

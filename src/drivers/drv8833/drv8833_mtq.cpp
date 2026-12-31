@@ -268,11 +268,11 @@ extern "C" bool __attribute__((weak)) drv8833_hw_init(uint16_t *arr_out)
     configure_pwm_gpio(ADCS_MTQ_X_IN1_PORT, ADCS_MTQ_X_IN1_PIN, ADCS_MTQ_X_TIM_AF);
     configure_pwm_gpio(ADCS_MTQ_X_IN2_PORT, ADCS_MTQ_X_IN2_PIN, ADCS_MTQ_X_TIM_AF);
 
-    /* Y-axis: PD12/PD13 -> TIM4_CH1/2 (AF02). */
+    /* Y-axis (U31 Bridge A): PD14/PD15 -> TIM4_CH3/4 (AF02). */
     configure_pwm_gpio(ADCS_MTQ_Y_IN1_PORT, ADCS_MTQ_Y_IN1_PIN, ADCS_MTQ_YZ_TIM_AF);
     configure_pwm_gpio(ADCS_MTQ_Y_IN2_PORT, ADCS_MTQ_Y_IN2_PIN, ADCS_MTQ_YZ_TIM_AF);
 
-    /* Z-axis: PD14/PD15 -> TIM4_CH3/4 (AF02). */
+    /* Z-axis (U31 Bridge B): PD12/PD13 -> TIM4_CH1/2 (AF02). */
     configure_pwm_gpio(ADCS_MTQ_Z_IN1_PORT, ADCS_MTQ_Z_IN1_PIN, ADCS_MTQ_YZ_TIM_AF);
     configure_pwm_gpio(ADCS_MTQ_Z_IN2_PORT, ADCS_MTQ_Z_IN2_PIN, ADCS_MTQ_YZ_TIM_AF);
 
@@ -310,14 +310,14 @@ drv8833_hw_write_axis_ccr(uint8_t axis, uint16_t ccr_in1, uint16_t ccr_in2)
             tim2_regs()->ccr2 = ccr_in2;
             break;
 
-        case 1U: /* Y (U30 Bridge B): TIM4 CH1 / CH2 (PD12 / PD13) */
-            tim4_regs()->ccr1 = ccr_in1;
-            tim4_regs()->ccr2 = ccr_in2;
-            break;
-
-        case 2U: /* Z (U31 Bridge A): TIM4 CH3 / CH4 (PD14 / PD15) */
+        case 1U: /* Y (U31 Bridge A): TIM4 CH3 / CH4 (PD14 / PD15) */
             tim4_regs()->ccr3 = ccr_in1;
             tim4_regs()->ccr4 = ccr_in2;
+            break;
+
+        case 2U: /* Z (U31 Bridge B): TIM4 CH1 / CH2 (PD12 / PD13) */
+            tim4_regs()->ccr1 = ccr_in1;
+            tim4_regs()->ccr2 = ccr_in2;
             break;
 
         default:
@@ -547,17 +547,18 @@ extern "C" void drv8833_mtq_set_dipole_am2(float mx, float my, float mz)
             &duty[axis]);
     }
 
-    const bool want_u30 = (ccr1[0] != 0U || ccr2[0] != 0U || ccr1[1] != 0U || ccr2[1] != 0U);
-    const bool want_u31 = (ccr1[2] != 0U || ccr2[2] != 0U);
+    /* U30 drives X (Bridge A); U31 drives Y (Bridge A) and Z (Bridge B). */
+    const bool want_u30 = (ccr1[0] != 0U || ccr2[0] != 0U);
+    const bool want_u31 = (ccr1[1] != 0U || ccr2[1] != 0U || ccr1[2] != 0U || ccr2[2] != 0U);
     const bool waking_up = (want_u30 && !u30_is_awake) || (want_u31 && !u31_is_awake);
 
     if (waking_up) {
         /* Keep outputs at Coast (0/0) during tWAKE <= 1 ms charge-pump startup. */
         if (want_u30 && !u30_is_awake) {
             drv8833_hw_write_axis_ccr(0U, 0U, 0U);
-            drv8833_hw_write_axis_ccr(1U, 0U, 0U);
         }
         if (want_u31 && !u31_is_awake) {
+            drv8833_hw_write_axis_ccr(1U, 0U, 0U);
             drv8833_hw_write_axis_ccr(2U, 0U, 0U);
         }
         drv8833_hw_set_sleep(want_u30, want_u31);

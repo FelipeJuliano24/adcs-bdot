@@ -25,7 +25,7 @@
  *        and external REF5025 (U24, 2.500 V).
  *
  * ADCS Rev. 2 schematic mapping:
- *   - U23 ADS1257 on SPI3 (PC10/11/12, PA15 CS, PD0 DRDY, PB8 7.68 MHz CLKIN)
+ *   - U23 ADS1257 on SPI3 (PC10/11/12, PA15 CS, PD1 DRDY, PB8 7.68 MHz CLKIN)
  *   - Channel 0: AIN0 - AIN3 (AIN3 = AGND)
  *   - Channel 1: AIN1 - AIN3 (AIN3 = AGND)
  */
